@@ -369,7 +369,7 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(set(catalog), set(languages))
         required = {"ready", "sent", "retry", "pending", "unavailable", "message", "message_hangar",
                     "settings_hotkey", "settings_disabled", "settings_invalid", "settings_save_error",
-                    "settings_dev_mode", "settings_dev_description"}
+                    "settings_dev_mode", "settings_dev_description", "settings_mods", "sample_notification"}
         for language, strings in catalog.items():
             with self.subTest(language=language):
                 self.assertTrue(required.issubset(strings))

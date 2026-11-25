@@ -12,7 +12,7 @@ Notifications use an angular panel with a profile silhouette, colored status ind
 
 The button and message follow the current game language, with English as a fallback. The message asks to play in a Platoon and mentions that you are in battle when sent during battle.
 
-On first launch, a native welcome window explains the alerts, shows the existing notification banner, and displays your current message shortcut. It opens when the Garage is active and the client has focus. **Got it** saves the acknowledgement in the existing config and skips the welcome on future launches. **X** or **Esc** dismisses it for the current session; it returns next launch until acknowledged. Welcome text supports English and Ukrainian, with English as the fallback.
+On first launch, a native welcome window explains the alerts, shows the existing notification banner, and displays your current message shortcut. It opens when the Garage is active and the client has focus. **Got it** saves the acknowledgement in the existing config and skips the welcome on future launches. **X** or **Esc** dismisses it for the current session; it returns next launch until acknowledged. The welcome, Settings labels, alerts, and messages follow the client language across all 25 supported locales, with English as the fallback.
 
 Open **Settings → Mods → Tankmate Signal**. Click **Message hotkey**, then press a key combination. Press **Backspace** or **Delete** while capturing to disable the shortcut, or **Esc** to cancel capture. Click the game's **Apply** or **OK** button to save and activate changes. Closing the window without applying discards your edits.
 
@@ -31,7 +31,7 @@ $gameRoot = 'C:\Games\World_of_Tanks_EU'
 .\Build-AndInstall.ps1 -GameRoot $gameRoot
 ```
 
-The script uses the installed client's Python runtime. It builds `probe/tankmate-signal.wotmod` and installs it into the highest-numbered folder under the game's `mods` directory. Rerun it after updating the client. The package includes its own translations from `probe/status-labels.json` and uses the current game language when available, with an English fallback.
+The script uses the installed client's Python runtime. It builds `probe/tankmate-signal.wotmod` and installs it into the highest-numbered folder under the game's `mods` directory. Rerun it after updating the client. The package includes its own translations from the status, message and welcome catalogs and uses the current game language when available, with an English fallback.
 
 To uninstall, close WoT and remove `tankmate-signal.wotmod` from the corresponding game version's `mods` directory.
 

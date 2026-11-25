@@ -48,6 +48,7 @@
       public function as_setTankmateSettings(data:Object) : void
       {
          this.tankmateState = data;
+         this.installTankmateTab();
          this.tankmateDirty = Boolean(data.dirty);
          this.tankmateCapture = Boolean(data.capturing);
          this.syncTankmateControls();
@@ -161,9 +162,20 @@
 
       private function installTankmateTab() : void
       {
-         if(tabs.dataProvider != null && this.tankmateTabIndex() == -1)
+         if(tabs.dataProvider == null)
          {
-            tabs.dataProvider.push(new TabsDataVo({label:"Mods", linkage:"tankmateMods", alias:"tankmateMods"}));
+            return;
+         }
+         var label:String = this.tankmateState == null ? "Mods" : this.tankmateState.modsLabel;
+         var index:int = this.tankmateTabIndex();
+         if(index == -1)
+         {
+            tabs.dataProvider.push(new TabsDataVo({label:label, linkage:"tankmateMods", alias:"tankmateMods"}));
+            tabs.dataProvider.invalidate();
+         }
+         else if(tabs.dataProvider[index].label != label)
+         {
+            tabs.dataProvider[index].label = label;
             tabs.dataProvider.invalidate();
          }
       }

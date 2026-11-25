@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
-from test_notifications import load_mod
+from test_notifications import SOURCE, load_mod
 
 
 class WelcomeTests(unittest.TestCase):
@@ -15,6 +15,39 @@ class WelcomeTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / 'config.json'
         self.mod._CONFIG_PATH = str(self.path)
+
+    def test_welcome_covers_all_notification_languages_and_formats_both_input_modes(self):
+        def catalog(name):
+            return json.loads((SOURCE.parent / (name + '-labels.json')).read_text(encoding='utf-8'))
+
+        welcome, whisper, status = (catalog(name) for name in ('welcome', 'whisper', 'status'))
+        self.assertEqual(set(welcome), set(status))
+        for locale in status:
+            with self.subTest(locale=locale):
+                self.mod.getClientLanguage.return_value = locale
+                self.mod._set_whisper_hotkey('Ctrl+T')
+                payload = self.mod._welcome_payload()
+                self.assertEqual(payload['intro'], welcome[locale]['intro'])
+                self.assertEqual(len(payload['headings']), 3)
+                self.assertTrue(all(payload['headings']))
+                self.assertTrue(all(payload[key].strip() for key in ('intro', 'alerts', 'battle', 'gotIt')))
+                self.assertIn(whisper[locale]['settings_mods'], payload['settings'])
+                self.assertIn(whisper[locale]['ready'], payload['message'])
+                self.assertIn('Ctrl+T', payload['message'])
+                self.mod._set_whisper_hotkey('')
+                mouse_only = self.mod._welcome_payload()['message']
+                self.assertIn(whisper[locale]['ready'], mouse_only)
+                self.assertNotIn('Ctrl+T', mouse_only)
+
+    def test_welcome_uses_same_locale_aliases_as_notification_text(self):
+        for locale, canonical in (('pl-PL', 'pl'), ('zh-Hant', 'zh-tw'), ('zh-SG', 'zh-cn')):
+            with self.subTest(locale=locale):
+                self.mod.getClientLanguage.return_value = canonical
+                expected = self.mod._welcome_payload()
+                self.mod.getClientLanguage.return_value = locale
+                actual = self.mod._welcome_payload()
+                for field in ('intro', 'message', 'settings', 'gotIt'):
+                    self.assertEqual(actual[field], expected[field])
 
     def test_only_explicit_true_skips_the_welcome_on_future_launches(self):
         for value, expected in ((None, False), ('true', False), (False, False), (True, True)):

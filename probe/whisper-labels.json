@@ -12,7 +12,9 @@
     "settings_save_error": "Nastavení se nepodařilo uložit. Zkontrolujte oprávnění souboru.",
     "settings_invalid": "Neplatná zkratka",
     "settings_dev_mode": "Vývojářský režim",
-    "settings_dev_description": "Povolí testovací upozornění: Ctrl+F9 pro přihlášení, Ctrl+F10 pro odhlášení."
+    "settings_dev_description": "Povolí testovací upozornění: Ctrl+F9 pro přihlášení, Ctrl+F10 pro odhlášení.",
+    "settings_mods": "Modifikace",
+    "sample_notification": "Testovací upozornění"
   },
   "da": {
     "ready": "Skriv",
@@ -27,7 +29,9 @@
     "settings_save_error": "Indstillingerne kunne ikke gemmes. Kontrollér filens tilladelser.",
     "settings_invalid": "Ugyldig genvej",
     "settings_dev_mode": "Udviklertilstand",
-    "settings_dev_description": "Aktiverer testbeskeder: Ctrl+F9 for online, Ctrl+F10 for offline."
+    "settings_dev_description": "Aktiverer testbeskeder: Ctrl+F9 for online, Ctrl+F10 for offline.",
+    "settings_mods": "Mods",
+    "sample_notification": "Testbesked"
   },
   "de": {
     "ready": "Nachricht",
@@ -42,7 +46,9 @@
     "settings_save_error": "Einstellungen konnten nicht gespeichert werden. Dateiberechtigungen prüfen.",
     "settings_invalid": "Ungültiges Tastenkürzel",
     "settings_dev_mode": "Entwicklermodus",
-    "settings_dev_description": "Aktiviert Testmeldungen: Strg+F9 für online, Strg+F10 für offline."
+    "settings_dev_description": "Aktiviert Testmeldungen: Strg+F9 für online, Strg+F10 für offline.",
+    "settings_mods": "Mods",
+    "sample_notification": "Testmeldung"
   },
   "en": {
     "ready": "Whisper",
@@ -57,7 +63,9 @@
     "settings_save_error": "Could not save settings. Check file permissions and try again.",
     "settings_invalid": "Invalid shortcut",
     "settings_dev_mode": "Dev mode",
-    "settings_dev_description": "Enables test notifications: Ctrl+F9 for online, Ctrl+F10 for offline."
+    "settings_dev_description": "Enables test notifications: Ctrl+F9 for online, Ctrl+F10 for offline.",
+    "settings_mods": "Mods",
+    "sample_notification": "Test notification"
   },
   "es": {
     "ready": "Mensaje",
@@ -72,7 +80,9 @@
     "settings_save_error": "No se pudo guardar la configuración. Comprueba los permisos del archivo.",
     "settings_invalid": "Atajo no válido",
     "settings_dev_mode": "Modo de desarrollo",
-    "settings_dev_description": "Activa avisos de prueba: Ctrl+F9 para conectado, Ctrl+F10 para desconectado."
+    "settings_dev_description": "Activa avisos de prueba: Ctrl+F9 para conectado, Ctrl+F10 para desconectado.",
+    "settings_mods": "Mods",
+    "sample_notification": "Aviso de prueba"
   },
   "et": {
     "ready": "Kirjuta",
@@ -87,7 +97,9 @@
     "settings_save_error": "Seadeid ei saanud salvestada. Kontrolli faili õigusi.",
     "settings_invalid": "Vigane otsetee",
     "settings_dev_mode": "Arendajarežiim",
-    "settings_dev_description": "Lubab testteavitused: Ctrl+F9 võrgus, Ctrl+F10 võrgust väljas."
+    "settings_dev_description": "Lubab testteavitused: Ctrl+F9 võrgus, Ctrl+F10 võrgust väljas.",
+    "settings_mods": "Modid",
+    "sample_notification": "Testteavitus"
   },
   "fi": {
     "ready": "Viesti",
@@ -102,7 +114,9 @@
     "settings_save_error": "Asetuksia ei voitu tallentaa. Tarkista tiedoston käyttöoikeudet.",
     "settings_invalid": "Virheellinen pikanäppäin",
     "settings_dev_mode": "Kehittäjätila",
-    "settings_dev_description": "Ottaa testi-ilmoitukset käyttöön: Ctrl+F9 paikalla, Ctrl+F10 poissa."
+    "settings_dev_description": "Ottaa testi-ilmoitukset käyttöön: Ctrl+F9 paikalla, Ctrl+F10 poissa.",
+    "settings_mods": "Modit",
+    "sample_notification": "Testi-ilmoitus"
   },
   "fr": {
     "ready": "Message",
@@ -117,7 +131,9 @@
     "settings_save_error": "Impossible d’enregistrer les paramètres. Vérifiez les droits du fichier.",
     "settings_invalid": "Raccourci non valide",
     "settings_dev_mode": "Mode développeur",
-    "settings_dev_description": "Active les notifications de test : Ctrl+F9 pour en ligne, Ctrl+F10 pour hors ligne."
+    "settings_dev_description": "Active les notifications de test : Ctrl+F9 pour en ligne, Ctrl+F10 pour hors ligne.",
+    "settings_mods": "Mods",
+    "sample_notification": "Notification de test"
   },
   "hu": {
     "ready": "Üzenet",
@@ -132,7 +148,9 @@
     "settings_save_error": "A beállítások nem menthetők. Ellenőrizd a fájl jogosultságait.",
     "settings_invalid": "Érvénytelen gyorsbillentyű",
     "settings_dev_mode": "Fejlesztői mód",
-    "settings_dev_description": "Tesztértesítések engedélyezése: Ctrl+F9 online, Ctrl+F10 offline állapot."
+    "settings_dev_description": "Tesztértesítések engedélyezése: Ctrl+F9 online, Ctrl+F10 offline állapot.",
+    "settings_mods": "Modok",
+    "sample_notification": "Tesztértesítés"
   },
   "it": {
     "ready": "Messaggio",
@@ -147,7 +165,9 @@
     "settings_save_error": "Impossibile salvare le impostazioni. Controlla i permessi del file.",
     "settings_invalid": "Scorciatoia non valida",
     "settings_dev_mode": "Modalità sviluppatore",
-    "settings_dev_description": "Abilita le notifiche di prova: Ctrl+F9 online, Ctrl+F10 offline."
+    "settings_dev_description": "Abilita le notifiche di prova: Ctrl+F9 online, Ctrl+F10 offline.",
+    "settings_mods": "Mod",
+    "sample_notification": "Notifica di prova"
   },
   "ja": {
     "ready": "メッセージ",
@@ -162,7 +182,9 @@
     "settings_save_error": "設定を保存できません。ファイルのアクセス権を確認してください。",
     "settings_invalid": "無効なショートカット",
     "settings_dev_mode": "開発者モード",
-    "settings_dev_description": "テスト通知を有効化：Ctrl+F9はオンライン、Ctrl+F10はオフライン。"
+    "settings_dev_description": "テスト通知を有効化：Ctrl+F9はオンライン、Ctrl+F10はオフライン。",
+    "settings_mods": "MOD",
+    "sample_notification": "テスト通知"
   },
   "ko": {
     "ready": "귓속말",
@@ -177,7 +199,9 @@
     "settings_save_error": "설정을 저장할 수 없습니다. 파일 권한을 확인하세요.",
     "settings_invalid": "잘못된 단축키",
     "settings_dev_mode": "개발자 모드",
-    "settings_dev_description": "테스트 알림 활성화: Ctrl+F9는 온라인, Ctrl+F10은 오프라인입니다."
+    "settings_dev_description": "테스트 알림 활성화: Ctrl+F9는 온라인, Ctrl+F10은 오프라인입니다.",
+    "settings_mods": "모드",
+    "sample_notification": "테스트 알림"
   },
   "lt": {
     "ready": "Rašyti",
@@ -192,7 +216,9 @@
     "settings_save_error": "Nepavyko išsaugoti nustatymų. Patikrinkite failo teises.",
     "settings_invalid": "Netinkamas derinys",
     "settings_dev_mode": "Kūrėjo režimas",
-    "settings_dev_description": "Įjungia bandomuosius pranešimus: Ctrl+F9 prisijungus, Ctrl+F10 atsijungus."
+    "settings_dev_description": "Įjungia bandomuosius pranešimus: Ctrl+F9 prisijungus, Ctrl+F10 atsijungus.",
+    "settings_mods": "Modifikacijos",
+    "sample_notification": "Bandomasis pranešimas"
   },
   "nl": {
     "ready": "Bericht",
@@ -207,7 +233,9 @@
     "settings_save_error": "Instellingen opslaan mislukt. Controleer de bestandsrechten.",
     "settings_invalid": "Ongeldige sneltoets",
     "settings_dev_mode": "Ontwikkelaarsmodus",
-    "settings_dev_description": "Schakelt testmeldingen in: Ctrl+F9 voor online, Ctrl+F10 voor offline."
+    "settings_dev_description": "Schakelt testmeldingen in: Ctrl+F9 voor online, Ctrl+F10 voor offline.",
+    "settings_mods": "Mods",
+    "sample_notification": "Testmelding"
   },
   "pl": {
     "ready": "Napisz",
@@ -222,7 +250,9 @@
     "settings_save_error": "Nie udało się zapisać ustawień. Sprawdź uprawnienia do pliku.",
     "settings_invalid": "Nieprawidłowy skrót",
     "settings_dev_mode": "Tryb deweloperski",
-    "settings_dev_description": "Włącza powiadomienia testowe: Ctrl+F9 — online, Ctrl+F10 — offline."
+    "settings_dev_description": "Włącza powiadomienia testowe: Ctrl+F9 — online, Ctrl+F10 — offline.",
+    "settings_mods": "Mody",
+    "sample_notification": "Powiadomienie testowe"
   },
   "pt": {
     "ready": "Mensagem",
@@ -237,7 +267,9 @@
     "settings_save_error": "Não foi possível guardar as definições. Verifique as permissões do ficheiro.",
     "settings_invalid": "Atalho inválido",
     "settings_dev_mode": "Modo de programador",
-    "settings_dev_description": "Ativa notificações de teste: Ctrl+F9 online, Ctrl+F10 offline."
+    "settings_dev_description": "Ativa notificações de teste: Ctrl+F9 online, Ctrl+F10 offline.",
+    "settings_mods": "Mods",
+    "sample_notification": "Notificação de teste"
   },
   "ro": {
     "ready": "Mesaj",
@@ -252,7 +284,9 @@
     "settings_save_error": "Setările nu au putut fi salvate. Verifică permisiunile fișierului.",
     "settings_invalid": "Scurtătură invalidă",
     "settings_dev_mode": "Mod dezvoltator",
-    "settings_dev_description": "Activează notificările de test: Ctrl+F9 online, Ctrl+F10 offline."
+    "settings_dev_description": "Activează notificările de test: Ctrl+F9 online, Ctrl+F10 offline.",
+    "settings_mods": "Moduri",
+    "sample_notification": "Notificare de test"
   },
   "ru": {
     "ready": "Написать",
@@ -267,7 +301,9 @@
     "settings_save_error": "Не удалось сохранить настройки. Проверьте права доступа к файлу.",
     "settings_invalid": "Недопустимое сочетание",
     "settings_dev_mode": "Режим разработчика",
-    "settings_dev_description": "Включает тестовые уведомления: Ctrl+F9 — в сети, Ctrl+F10 — не в сети."
+    "settings_dev_description": "Включает тестовые уведомления: Ctrl+F9 — в сети, Ctrl+F10 — не в сети.",
+    "settings_mods": "Моды",
+    "sample_notification": "Тестовое уведомление"
   },
   "sv": {
     "ready": "Meddelande",
@@ -282,7 +318,9 @@
     "settings_save_error": "Inställningarna kunde inte sparas. Kontrollera filens behörigheter.",
     "settings_invalid": "Ogiltig genväg",
     "settings_dev_mode": "Utvecklarläge",
-    "settings_dev_description": "Aktiverar testaviseringar: Ctrl+F9 online, Ctrl+F10 offline."
+    "settings_dev_description": "Aktiverar testaviseringar: Ctrl+F9 online, Ctrl+F10 offline.",
+    "settings_mods": "Moddar",
+    "sample_notification": "Testavisering"
   },
   "th": {
     "ready": "ส่งข้อความ",
@@ -297,7 +335,9 @@
     "settings_save_error": "บันทึกการตั้งค่าไม่ได้ โปรดตรวจสอบสิทธิ์ของไฟล์",
     "settings_invalid": "ปุ่มลัดไม่ถูกต้อง",
     "settings_dev_mode": "โหมดนักพัฒนา",
-    "settings_dev_description": "เปิดการแจ้งเตือนทดสอบ: Ctrl+F9 ออนไลน์, Ctrl+F10 ออฟไลน์"
+    "settings_dev_description": "เปิดการแจ้งเตือนทดสอบ: Ctrl+F9 ออนไลน์, Ctrl+F10 ออฟไลน์",
+    "settings_mods": "ม็อด",
+    "sample_notification": "การแจ้งเตือนทดสอบ"
   },
   "tr": {
     "ready": "Mesaj",
@@ -312,7 +352,9 @@
     "settings_save_error": "Ayarlar kaydedilemedi. Dosya izinlerini kontrol edin.",
     "settings_invalid": "Geçersiz kısayol",
     "settings_dev_mode": "Geliştirici modu",
-    "settings_dev_description": "Test bildirimlerini açar: Ctrl+F9 çevrimiçi, Ctrl+F10 çevrimdışı."
+    "settings_dev_description": "Test bildirimlerini açar: Ctrl+F9 çevrimiçi, Ctrl+F10 çevrimdışı.",
+    "settings_mods": "Modlar",
+    "sample_notification": "Test bildirimi"
   },
   "uk": {
     "ready": "Написати",
@@ -327,7 +369,9 @@
     "settings_save_error": "Не вдалося зберегти налаштування. Перевірте права доступу до файлу.",
     "settings_invalid": "Неприпустиме сполучення",
     "settings_dev_mode": "Режим розробника",
-    "settings_dev_description": "Вмикає тестові сповіщення: Ctrl+F9 — у мережі, Ctrl+F10 — поза мережею."
+    "settings_dev_description": "Вмикає тестові сповіщення: Ctrl+F9 — у мережі, Ctrl+F10 — поза мережею.",
+    "settings_mods": "Моди",
+    "sample_notification": "Тестове сповіщення"
   },
   "vi": {
     "ready": "Nhắn tin",
@@ -342,7 +386,9 @@
     "settings_save_error": "Không thể lưu cài đặt. Hãy kiểm tra quyền truy cập tệp.",
     "settings_invalid": "Phím tắt không hợp lệ",
     "settings_dev_mode": "Chế độ nhà phát triển",
-    "settings_dev_description": "Bật thông báo thử nghiệm: Ctrl+F9 trực tuyến, Ctrl+F10 ngoại tuyến."
+    "settings_dev_description": "Bật thông báo thử nghiệm: Ctrl+F9 trực tuyến, Ctrl+F10 ngoại tuyến.",
+    "settings_mods": "Bản mod",
+    "sample_notification": "Thông báo thử"
   },
   "zh-cn": {
     "ready": "私聊",
@@ -357,7 +403,9 @@
     "settings_save_error": "无法保存设置。请检查文件权限。",
     "settings_invalid": "无效的快捷键",
     "settings_dev_mode": "开发者模式",
-    "settings_dev_description": "启用测试通知：Ctrl+F9 为在线，Ctrl+F10 为离线。"
+    "settings_dev_description": "启用测试通知：Ctrl+F9 为在线，Ctrl+F10 为离线。",
+    "settings_mods": "模组",
+    "sample_notification": "测试通知"
   },
   "zh-tw": {
     "ready": "私訊",
@@ -372,6 +420,8 @@
     "settings_save_error": "無法儲存設定。請檢查檔案權限。",
     "settings_invalid": "無效的快速鍵",
     "settings_dev_mode": "開發者模式",
-    "settings_dev_description": "啟用測試通知：Ctrl+F9 為在線，Ctrl+F10 為離線。"
+    "settings_dev_description": "啟用測試通知：Ctrl+F9 為在線，Ctrl+F10 為離線。",
+    "settings_mods": "模組",
+    "sample_notification": "測試通知"
   }
 }

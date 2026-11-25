@@ -1,30 +1,352 @@
 {
+  "cs": {
+    "intro": "Zjistěte, kdy jsou přátelé připraveni hrát.",
+    "headings": [
+      "Sledujte stav",
+      "Napište příteli",
+      "Změňte zkratku"
+    ],
+    "alerts": "Upozornění na přihlášení a odhlášení přátel v garáži i v bitvě.",
+    "battle": "V bitvě při kliknutí držte Ctrl.",
+    "settings": "Nastavení → {mods} →\nTankmate Signal",
+    "got_it": "Rozumím",
+    "message_mouse": "Na upozornění klikněte na „{button}“.",
+    "message": "Na upozornění klikněte na „{button}“ nebo stiskněte {hotkey}."
+  },
+  "da": {
+    "intro": "Se, hvornår dine venner er klar til at spille.",
+    "headings": [
+      "Følg dine venner",
+      "Skriv til en ven",
+      "Skift genvej"
+    ],
+    "alerts": "Få besked, når venner går online eller offline, i garagen og i kamp.",
+    "battle": "Hold Ctrl nede for at klikke i kamp.",
+    "settings": "Indstillinger → {mods} →\nTankmate Signal",
+    "got_it": "Forstået",
+    "message_mouse": "Klik på ”{button}” i en onlinebesked.",
+    "message": "Klik på ”{button}” i en onlinebesked, eller tryk på {hotkey}."
+  },
+  "de": {
+    "intro": "Sieh, wann deine Freunde zum Spielen bereit sind.",
+    "headings": [
+      "Status verfolgen",
+      "Freund anschreiben",
+      "Kürzel ändern"
+    ],
+    "alerts": "Meldungen zum Online- und Offline-Status in Garage und Gefecht.",
+    "battle": "Halte im Gefecht Strg zum Klicken gedrückt.",
+    "settings": "Einstellungen → {mods} →\nTankmate Signal",
+    "got_it": "Verstanden",
+    "message_mouse": "Klicke in einer Online-Meldung auf „{button}“.",
+    "message": "Klicke auf „{button}“ oder drücke {hotkey}, wenn ein Freund online kommt."
+  },
   "en": {
     "intro": "Know when your friends are ready to play.",
     "headings": [
       "Stay informed",
-      "Send a message",
+      "Message a friend",
       "Change your hotkey"
     ],
     "alerts": "Friend online and offline alerts in the Garage and in battle.",
-    "message": "Click Message or press {hotkey} on an online alert.",
-    "message_mouse": "Click the message button on an online alert.",
     "battle": "In battle, hold Ctrl to click.",
-    "settings": "Settings → Mods →\nTankmate Signal",
-    "got_it": "Got it"
+    "settings": "Settings → {mods} →\nTankmate Signal",
+    "got_it": "Got it",
+    "message_mouse": "Click {button} on an online alert.",
+    "message": "Click {button} or press {hotkey} on an online alert."
+  },
+  "es": {
+    "intro": "Descubre cuándo tus amigos están listos para jugar.",
+    "headings": [
+      "Sigue su estado",
+      "Escribe a un amigo",
+      "Cambia el atajo"
+    ],
+    "alerts": "Recibe avisos de conexión y desconexión en el garaje y en batalla.",
+    "battle": "En batalla, mantén pulsada Ctrl para hacer clic.",
+    "settings": "Configuración → {mods} →\nTankmate Signal",
+    "got_it": "Entendido",
+    "message_mouse": "Pulsa «{button}» en un aviso de conexión.",
+    "message": "Pulsa «{button}» o {hotkey} en un aviso de conexión."
+  },
+  "et": {
+    "intro": "Vaata, millal sõbrad on valmis mängima.",
+    "headings": [
+      "Jälgi olekut",
+      "Kirjuta sõbrale",
+      "Muuda kiirklahvi"
+    ],
+    "alerts": "Sõprade sisse- ja väljalogimise teavitused garaažis ja lahingus.",
+    "battle": "Lahingus hoia klõpsamiseks Ctrl all.",
+    "settings": "Seaded → {mods} →\nTankmate Signal",
+    "got_it": "Sain aru",
+    "message_mouse": "Klõpsa sisselogimisteavitusel nuppu „{button}”.",
+    "message": "Klõpsa „{button}” või vajuta {hotkey}, kui sõber sisse logib."
+  },
+  "fi": {
+    "intro": "Näe, milloin kaverisi ovat valmiita pelaamaan.",
+    "headings": [
+      "Seuraa tilaa",
+      "Lähetä viesti",
+      "Vaihda pikanäppäin"
+    ],
+    "alerts": "Saat ilmoituksen kavereiden kirjautumisesta tallissa ja taistelussa.",
+    "battle": "Pidä taistelussa Ctrl pohjassa, kun napsautat.",
+    "settings": "Asetukset → {mods} →\nTankmate Signal",
+    "got_it": "Selvä",
+    "message_mouse": "Napsauta liittymisilmoituksen painiketta ”{button}”.",
+    "message": "Napsauta ”{button}” tai paina {hotkey}, kun kaveri liittyy peliin."
+  },
+  "fr": {
+    "intro": "Voyez quand vos amis sont prêts à jouer.",
+    "headings": [
+      "Suivez leur statut",
+      "Écrivez à un ami",
+      "Changez le raccourci"
+    ],
+    "alerts": "Alertes de connexion et de déconnexion au garage et en bataille.",
+    "battle": "En bataille, maintenez Ctrl pour cliquer.",
+    "settings": "Paramètres → {mods} →\nTankmate Signal",
+    "got_it": "Compris",
+    "message_mouse": "Cliquez sur « {button} » dans une alerte de connexion.",
+    "message": "Cliquez sur « {button} » ou appuyez sur {hotkey} dans une alerte de connexion."
+  },
+  "hu": {
+    "intro": "Tudd meg, mikor állnak készen a barátaid a játékra.",
+    "headings": [
+      "Kövesd az állapotot",
+      "Írj egy barátnak",
+      "Válts gyorsbillentyűt"
+    ],
+    "alerts": "Értesítések a barátok be- és kijelentkezéséről a garázsban és csatában.",
+    "battle": "Csatában kattintáskor tartsd lenyomva a Ctrl-t.",
+    "settings": "Beállítások → {mods} →\nTankmate Signal",
+    "got_it": "Értem",
+    "message_mouse": "Kattints a(z) „{button}” gombra az értesítésben.",
+    "message": "Ha egy barátod belép, kattints a(z) „{button}” gombra, vagy nyomd meg: {hotkey}."
+  },
+  "it": {
+    "intro": "Scopri quando i tuoi amici sono pronti a giocare.",
+    "headings": [
+      "Segui il loro stato",
+      "Scrivi a un amico",
+      "Cambia scorciatoia"
+    ],
+    "alerts": "Avvisi di connessione e disconnessione in Officina e in battaglia.",
+    "battle": "In battaglia, tieni premuto Ctrl per fare clic.",
+    "settings": "Impostazioni → {mods} →\nTankmate Signal",
+    "got_it": "Ho capito",
+    "message_mouse": "Fai clic su «{button}» in un avviso di connessione.",
+    "message": "Fai clic su «{button}» o premi {hotkey} in un avviso di connessione."
+  },
+  "ja": {
+    "intro": "フレンドと遊べるタイミングがわかります。",
+    "headings": [
+      "状態を確認",
+      "メッセージを送信",
+      "キーを変更"
+    ],
+    "alerts": "ガレージと戦闘中にフレンドのオンライン・オフラインを通知します。",
+    "battle": "戦闘中はCtrlを押しながらクリックします。",
+    "settings": "設定 → {mods} →\nTankmate Signal",
+    "got_it": "了解",
+    "message_mouse": "オンライン通知の「{button}」をクリックします。",
+    "message": "オンライン通知の「{button}」をクリックするか、{hotkey}を押します。"
+  },
+  "ko": {
+    "intro": "친구가 함께 플레이할 수 있는 때를 확인하세요.",
+    "headings": [
+      "상태 확인",
+      "친구에게 메시지",
+      "단축키 변경"
+    ],
+    "alerts": "차고와 전투 중에 친구의 접속과 접속 종료를 알려 줍니다.",
+    "battle": "전투 중에는 Ctrl 키를 누른 채 클릭하세요.",
+    "settings": "설정 → {mods} →\nTankmate Signal",
+    "got_it": "확인",
+    "message_mouse": "접속 알림의 ‘{button}’을 클릭하세요.",
+    "message": "접속 알림에서 ‘{button}’을 클릭하거나 {hotkey} 키를 누르세요."
+  },
+  "lt": {
+    "intro": "Sužinokite, kada draugai pasiruošę žaisti.",
+    "headings": [
+      "Stebėkite būseną",
+      "Parašykite draugui",
+      "Keiskite spartųjį klavišą"
+    ],
+    "alerts": "Pranešimai apie draugų prisijungimą ir atsijungimą garaže bei mūšyje.",
+    "battle": "Mūšyje spustelėkite laikydami Ctrl.",
+    "settings": "Nustatymai → {mods} →\nTankmate Signal",
+    "got_it": "Supratau",
+    "message_mouse": "Prisijungimo pranešime spustelėkite „{button}“.",
+    "message": "Prisijungimo pranešime spustelėkite „{button}“ arba paspauskite {hotkey}."
+  },
+  "nl": {
+    "intro": "Zie wanneer je vrienden klaar zijn om te spelen.",
+    "headings": [
+      "Volg hun status",
+      "Stuur een bericht",
+      "Wijzig de sneltoets"
+    ],
+    "alerts": "Meldingen wanneer vrienden online of offline gaan, in de garage en in gevechten.",
+    "battle": "Houd Ctrl ingedrukt om in een gevecht te klikken.",
+    "settings": "Instellingen → {mods} →\nTankmate Signal",
+    "got_it": "Begrepen",
+    "message_mouse": "Klik op ‘{button}’ in een onlinemelding.",
+    "message": "Klik op ‘{button}’ of druk op {hotkey} in een onlinemelding."
+  },
+  "pl": {
+    "intro": "Sprawdź, kiedy znajomi są gotowi do gry.",
+    "headings": [
+      "Śledź status",
+      "Napisz do znajomego",
+      "Zmień skrót"
+    ],
+    "alerts": "Powiadomienia o zalogowaniu i wylogowaniu znajomych w garażu i w bitwie.",
+    "battle": "W bitwie przytrzymaj Ctrl, aby kliknąć.",
+    "settings": "Ustawienia → {mods} →\nTankmate Signal",
+    "got_it": "Rozumiem",
+    "message_mouse": "Kliknij „{button}” w powiadomieniu o zalogowaniu.",
+    "message": "Kliknij „{button}” lub naciśnij {hotkey}, gdy znajomy się zaloguje."
+  },
+  "pt": {
+    "intro": "Saiba quando seus amigos estão prontos para jogar.",
+    "headings": [
+      "Acompanhe o status",
+      "Envie uma mensagem",
+      "Altere o atalho"
+    ],
+    "alerts": "Avisos quando amigos entram ou saem do jogo, na Garagem e em batalha.",
+    "battle": "Em batalha, segure Ctrl para clicar.",
+    "settings": "Configurações → {mods} →\nTankmate Signal",
+    "got_it": "Entendi",
+    "message_mouse": "Clique em “{button}” no aviso de que um amigo entrou.",
+    "message": "Clique em “{button}” ou pressione {hotkey} quando um amigo entrar."
+  },
+  "ro": {
+    "intro": "Află când prietenii tăi sunt gata de joc.",
+    "headings": [
+      "Urmărește starea",
+      "Scrie unui prieten",
+      "Schimbă scurtătura"
+    ],
+    "alerts": "Alerte când prietenii se conectează sau se deconectează, în garaj și în luptă.",
+    "battle": "În luptă, ține apăsat Ctrl ca să dai clic.",
+    "settings": "Setări → {mods} →\nTankmate Signal",
+    "got_it": "Am înțeles",
+    "message_mouse": "Apasă „{button}” în alerta de conectare.",
+    "message": "Apasă „{button}” sau {hotkey} în alerta de conectare."
+  },
+  "ru": {
+    "intro": "Узнайте, когда друзья готовы играть.",
+    "headings": [
+      "Следите за статусом",
+      "Напишите другу",
+      "Измените клавишу"
+    ],
+    "alerts": "Уведомления о входе и выходе друзей в Ангаре и в бою.",
+    "battle": "В бою удерживайте Ctrl, чтобы нажать кнопку.",
+    "settings": "Настройки → {mods} →\nTankmate Signal",
+    "got_it": "Понятно",
+    "message_mouse": "Нажмите «{button}» в уведомлении о входе.",
+    "message": "Нажмите «{button}» или {hotkey} в уведомлении о входе."
+  },
+  "sv": {
+    "intro": "Se när dina vänner är redo att spela.",
+    "headings": [
+      "Följ deras status",
+      "Skriv till en vän",
+      "Byt kortkommando"
+    ],
+    "alerts": "Aviseringar när vänner går online eller offline, i garaget och i strid.",
+    "battle": "Håll ned Ctrl för att klicka i strid.",
+    "settings": "Inställningar → {mods} →\nTankmate Signal",
+    "got_it": "Jag förstår",
+    "message_mouse": "Klicka på ”{button}” i en onlineavisering.",
+    "message": "Klicka på ”{button}” eller tryck på {hotkey} i en onlineavisering."
+  },
+  "th": {
+    "intro": "ดูว่าเพื่อนของคุณพร้อมเล่นเมื่อไร",
+    "headings": [
+      "ดูสถานะเพื่อน",
+      "ส่งข้อความหาเพื่อน",
+      "เปลี่ยนปุ่มลัด"
+    ],
+    "alerts": "แจ้งเตือนเมื่อเพื่อนออนไลน์หรือออฟไลน์ทั้งในโรงรถและระหว่างรบ",
+    "battle": "ระหว่างรบ กด Ctrl ค้างไว้เพื่อคลิก",
+    "settings": "การตั้งค่า → {mods} →\nTankmate Signal",
+    "got_it": "เข้าใจแล้ว",
+    "message_mouse": "คลิก “{button}” ในการแจ้งเตือนว่าเพื่อนออนไลน์",
+    "message": "คลิก “{button}” หรือกด {hotkey} เมื่อมีการแจ้งเตือนว่าเพื่อนออนไลน์"
+  },
+  "tr": {
+    "intro": "Arkadaşlarının ne zaman oynamaya hazır olduğunu gör.",
+    "headings": [
+      "Durumu takip et",
+      "Arkadaşına yaz",
+      "Kısayolu değiştir"
+    ],
+    "alerts": "Garajda ve savaşta arkadaşların çevrimiçi veya çevrimdışı olduğunda bildirim al.",
+    "battle": "Savaşta tıklamak için Ctrl tuşunu basılı tut.",
+    "settings": "Ayarlar → {mods} →\nTankmate Signal",
+    "got_it": "Anladım",
+    "message_mouse": "Çevrimiçi bildiriminde “{button}” düğmesine tıkla.",
+    "message": "Çevrimiçi bildiriminde “{button}” düğmesine tıkla veya {hotkey} tuşlarına bas."
   },
   "uk": {
-    "intro": "Дізнавайтесь, коли друзі готові до гри.",
+    "intro": "Дізнавайтеся, коли друзі готові до гри.",
     "headings": [
-      "Будьте в курсі",
+      "Стежте за статусом",
       "Напишіть другу",
       "Змініть клавішу"
     ],
     "alerts": "Сповіщення про вхід і вихід друзів у Гаражі та в бою.",
-    "message": "Натисніть «Написати» або {hotkey} у сповіщенні.",
-    "message_mouse": "Натисніть «Написати» у сповіщенні.",
     "battle": "У бою утримуйте Ctrl, щоб клацнути.",
-    "settings": "Налаштування → Mods →\nTankmate Signal",
-    "got_it": "Зрозуміло"
+    "settings": "Налаштування → {mods} →\nTankmate Signal",
+    "got_it": "Зрозуміло",
+    "message_mouse": "Натисніть «{button}» у сповіщенні про вхід.",
+    "message": "Натисніть «{button}» або {hotkey} у сповіщенні про вхід."
+  },
+  "vi": {
+    "intro": "Biết khi nào bạn bè sẵn sàng chơi cùng.",
+    "headings": [
+      "Theo dõi trạng thái",
+      "Nhắn cho bạn bè",
+      "Đổi phím tắt"
+    ],
+    "alerts": "Nhận thông báo khi bạn bè lên mạng hoặc rời mạng, trong Ga-ra và trận đấu.",
+    "battle": "Giữ Ctrl để nhấp trong trận đấu.",
+    "settings": "Cài đặt → {mods} →\nTankmate Signal",
+    "got_it": "Đã hiểu",
+    "message_mouse": "Nhấp “{button}” trong thông báo bạn bè lên mạng.",
+    "message": "Nhấp “{button}” hoặc nhấn {hotkey} khi có thông báo bạn bè lên mạng."
+  },
+  "zh-cn": {
+    "intro": "了解好友何时有空一起玩。",
+    "headings": [
+      "查看好友状态",
+      "发送消息",
+      "更改快捷键"
+    ],
+    "alerts": "在车库和战斗中接收好友上线和下线通知。",
+    "battle": "战斗中按住 Ctrl 即可点击。",
+    "settings": "设置 → {mods} →\nTankmate Signal",
+    "got_it": "知道了",
+    "message_mouse": "点击好友上线通知中的“{button}”。",
+    "message": "点击好友上线通知中的“{button}”，或按 {hotkey}。"
+  },
+  "zh-tw": {
+    "intro": "掌握好友何時有空一起玩。",
+    "headings": [
+      "查看好友狀態",
+      "傳送訊息",
+      "變更快捷鍵"
+    ],
+    "alerts": "在車庫和戰鬥中接收好友上線和離線通知。",
+    "battle": "戰鬥中按住 Ctrl 即可點擊。",
+    "settings": "設定 → {mods} →\nTankmate Signal",
+    "got_it": "知道了",
+    "message_mouse": "點擊好友上線通知中的「{button}」。",
+    "message": "點擊好友上線通知中的「{button}」，或按 {hotkey}。"
   }
 }

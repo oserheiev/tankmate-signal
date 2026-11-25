@@ -82,6 +82,7 @@ _test_hotkey_down = set()
 _test_friend_pending = deque()
 _test_friend_lookup = None
 _whisper_catalog = None
+_welcome_catalog = None
 _whisper_hotkey = None
 _whisper_hotkey_label = 'Ctrl+T'
 _whisper_hotkey_down = False
@@ -275,10 +276,14 @@ def _whisper_strings():
     if _whisper_catalog is None:
         section = ResMgr.openSection(_PLATE_TEXTURE_ROOT + 'whisper-labels.json')
         _whisper_catalog = json.loads(section.asBinary)
+    return _localized_strings(_whisper_catalog)
+
+
+def _localized_strings(catalog):
     for candidate in _language_candidates():
-        if candidate in _whisper_catalog:
-            return _whisper_catalog[candidate]
-    return _whisper_catalog['en']
+        if candidate in catalog:
+            return catalog[candidate]
+    return catalog['en']
 
 
 def _whisper_texture(state, hovered=False):
@@ -395,19 +400,21 @@ def _acknowledge_welcome():
 
 
 def _welcome_strings():
-    section = ResMgr.openSection(_PLATE_TEXTURE_ROOT + 'welcome-labels.json')
-    catalog = json.loads(section.asBinary.decode('utf-8'))
-    strings = dict(catalog['en'])
-    strings.update(catalog.get(getClientLanguage().lower().replace('_', '-'), {}))
-    return strings
+    global _welcome_catalog
+    if _welcome_catalog is None:
+        section = ResMgr.openSection(_PLATE_TEXTURE_ROOT + 'welcome-labels.json')
+        _welcome_catalog = json.loads(section.asBinary)
+    return _localized_strings(_welcome_catalog)
 
 
 def _welcome_payload():
     strings = _welcome_strings()
+    whisper = _whisper_strings()
+    message_key = 'message' if _whisper_hotkey_label else 'message_mouse'
     return {'intro': strings['intro'], 'headings': strings['headings'],
-            'alerts': strings['alerts'], 'message': strings['message'].format(
-                hotkey=_whisper_hotkey_label) if _whisper_hotkey_label else strings['message_mouse'],
-            'battle': strings['battle'], 'settings': strings['settings'],
+            'alerts': strings['alerts'], 'message': strings[message_key].format(
+                button=whisper['ready'], hotkey=_whisper_hotkey_label),
+            'battle': strings['battle'], 'settings': strings['settings'].format(mods=whisper['settings_mods']),
             'gotIt': strings['got_it'],
             'shortcut': _whisper_hotkey_label, 'statusImage': _status_texture(True),
             'buttonImage': _whisper_texture('ready')}
@@ -647,6 +654,7 @@ class ModsSettings(object):
             caption = strings['settings_invalid']
         self.window.flashObject.as_setTankmateSettings({
             'hotkeyLabel': strings['settings_hotkey'], 'shortcutLabel': caption,
+            'modsLabel': strings['settings_mods'],
             'devLabel': strings['settings_dev_mode'], 'devDescription': strings['settings_dev_description'],
             'dev_mode': self.dev_mode, 'capturing': self.capturing, 'dirty': self.dirty})
 
@@ -1176,7 +1184,7 @@ def _tick():
                     _show_notification(name, online, scene, now, position, anchor, friend_key)
                 if _test_notification_pending and len(_visible_popups) < _STACK_LIMIT:
                     _test_notification_pending = False
-                    _show_notification('Test notification', True, scene, now, position, anchor)
+                    _show_notification(_whisper_strings()['sample_notification'], True, scene, now, position, anchor)
                 _layout_notifications(scene, position, now)
     except Exception:
         _log('display check failed')
