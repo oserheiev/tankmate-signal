@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /** Developer-only compiler; the game loads the resulting SWF without Java. */
-public class CompileSettingsUi {
+public class CompileScaleformUi {
     public static void main(String[] args) throws Exception {
         if (args.length < 5 || args.length > 7) {
             throw new IllegalArgumentException("Expected original SWF, dependency SWF, AS source, playerglobal SWC, output, optional root and rename");

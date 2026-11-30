@@ -1,8 +1,12 @@
-name: Release main
+name: Release mod
 
 on:
   workflow_dispatch:
     inputs:
+      mod:
+        description: Mod folder name under mods/
+        type: string
+        required: true
       bump:
         description: Version bump to apply
         type: choice
@@ -17,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-main
-  cancel-in-progress: false
+  group: ${{ inputs.publish && 'release-main' || format('release-dry-run-{0}', github.run_id) }}
+  queue: max
 
 jobs:
   build:
@@ -26,17 +30,38 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     outputs:
+      source_sha: ${{ steps.version.outputs.source_sha }}
+      mod: ${{ steps.package.outputs.mod }}
+      version: ${{ steps.package.outputs.version }}
       tag: ${{ steps.package.outputs.tag }}
+      artifact: ${{ steps.package.outputs.artifact }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.publish && 'refs/heads/main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Run regression tests
-        run: python -B -m unittest discover -s tests -v
+      - name: Select mod and bump its build version
+        id: version
+        shell: pwsh
+        env:
+          RELEASE_MOD: ${{ inputs.mod }}
+          RELEASE_BUMP: ${{ inputs.bump }}
+        run: |
+          $sourceSha = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = python -B tools/mod_repository.py bump $env:RELEASE_MOD $env:RELEASE_BUMP
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "source_sha=$sourceSha" >> $env:GITHUB_OUTPUT
+
+      - name: Run mod regression tests
+        shell: pwsh
+        env:
+          RELEASE_MOD: ${{ inputs.mod }}
+        run: .\Test-Mod.ps1 -Mod $env:RELEASE_MOD
 
       - name: Extract the Python 2.7 compiler
         shell: pwsh
@@ -57,39 +82,39 @@ jobs:
           $dll = Get-ChildItem -LiteralPath $extracted -Recurse -Filter python27.dll -File |
               Select-Object -First 1
           if (-not $dll) { throw 'The Python 2.7 installer did not contain python27.dll.' }
-          $gameRoot = Join-Path $env:RUNNER_TEMP 'tankmate-build'
+          $gameRoot = Join-Path $env:RUNNER_TEMP 'wot-build'
           $runtime = New-Item -Path (Join-Path $gameRoot 'win64') -ItemType Directory -Force
           Copy-Item -LiteralPath $dll.FullName -Destination $runtime.FullName
-          "TANKMATE_GAME_ROOT=$gameRoot" >> $env:GITHUB_ENV
+          "WOT_GAME_ROOT=$gameRoot" >> $env:GITHUB_ENV
 
       - name: Build and verify the mod
         id: package
         shell: pwsh
         env:
-          RELEASE_BUMP: ${{ inputs.bump }}
+          RELEASE_MOD: ${{ inputs.mod }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if (-not (Select-String -LiteralPath 'probe/mod_tankmate_signal.py' -Quiet `
-              -Pattern '^_SHOW_TEST_NOTIFICATION = False$')) {
-              throw 'Disable the test notification before building a release.'
-          }
-          $version = python -B tools/release_version.py $env:RELEASE_BUMP
+          $mod = $env:RELEASE_MOD
+          $version = $env:RELEASE_VERSION
+          $modDirectory = "mods/$mod"
+          $package = "$modDirectory/dist/$mod.wotmod"
+          .\Build-AndInstall.ps1 -Mod $mod -GameRoot $env:WOT_GAME_ROOT -PackageOnly
+          python -B "$modDirectory/tools/verify_package.py" $package --release-version $version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\Build-AndInstall.ps1 -GameRoot $env:TANKMATE_GAME_ROOT -PackageOnly
-          $built = python -B -c "from tools.verify_package import verify_package; print(verify_package('probe/tankmate-signal.wotmod'))"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($built -cne $version) { throw 'The mod version does not match VERSION.' }
-          Write-Host "Verified Tankmate Signal $version"
-          "tag=v$version" >> $env:GITHUB_OUTPUT
-          $hash = (Get-FileHash -LiteralPath 'probe/tankmate-signal.wotmod').Hash.ToLowerInvariant()
-          $checksum = Join-Path (Get-Location) 'probe/SHA256SUMS.txt'
-          [IO.File]::WriteAllText($checksum, "$hash  tankmate-signal.wotmod`n")
+          $hash = (Get-FileHash -LiteralPath $package).Hash.ToLowerInvariant()
+          $checksum = Join-Path (Get-Location) "$modDirectory/dist/SHA256SUMS.txt"
+          [IO.File]::WriteAllText($checksum, "$hash  $mod.wotmod`n")
+          "mod=$mod" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$mod/v$version" >> $env:GITHUB_OUTPUT
+          "artifact=$mod-v$version" >> $env:GITHUB_OUTPUT
 
       - uses: actions/upload-artifact@v7
         with:
-          name: tankmate-signal-${{ steps.package.outputs.tag }}
+          name: ${{ steps.package.outputs.artifact }}
           path: |
-            probe/tankmate-signal.wotmod
-            probe/SHA256SUMS.txt
+            mods/${{ steps.package.outputs.mod }}/dist/${{ steps.package.outputs.mod }}.wotmod
+            mods/${{ steps.package.outputs.mod }}/dist/SHA256SUMS.txt
           if-no-files-found: error
 
   publish:
@@ -102,28 +127,42 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.build.outputs.source_sha }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v7
         with:
-          name: tankmate-signal-${{ needs.build.outputs.tag }}
+          name: ${{ needs.build.outputs.artifact }}
           path: release-build
       - name: Publish the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_MOD: ${{ needs.build.outputs.mod }}
+          RELEASE_SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
           (cd release-build && sha256sum --check SHA256SUMS.txt)
           git fetch --no-tags origin main
-          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$RELEASE_SOURCE_SHA" ]]; then
             echo 'main advanced during the build. Start the release workflow again.' >&2
             exit 1
           fi
-          printf '%s\n' "${RELEASE_TAG#v}" > VERSION
-          if ! git diff --quiet -- VERSION; then
+          notes_range="$RELEASE_SOURCE_SHA"
+          if previous_tag=$(git describe --tags --abbrev=0 --match "$RELEASE_MOD/v*" \
+              --exclude "$RELEASE_TAG" "$RELEASE_SOURCE_SHA" 2>/dev/null); then
+            notes_range="$previous_tag..$RELEASE_SOURCE_SHA"
+          fi
+          {
+            printf 'Download the .wotmod and copy it into the active version folder under the game’s mods directory.\n\n'
+            git log --format='- %s' "$notes_range" -- "mods/$RELEASE_MOD/"
+          } > release-build/RELEASE_NOTES.md
+          version_file="mods/$RELEASE_MOD/VERSION"
+          printf '%s\n' "$RELEASE_VERSION" > "$version_file"
+          if ! git diff --quiet -- "$version_file"; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add VERSION
+            git add -- "$version_file"
             git commit -m "Release $RELEASE_TAG"
           fi
           existing=$(git ls-remote --refs --tags origin "refs/tags/$RELEASE_TAG")
@@ -136,5 +175,6 @@ jobs:
             git tag "$RELEASE_TAG"
             git push --atomic origin HEAD:refs/heads/main "refs/tags/$RELEASE_TAG"
           fi
-          gh release create "$RELEASE_TAG" release-build/tankmate-signal.wotmod release-build/SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tankmate Signal $RELEASE_TAG" --generate-notes
+          gh release create "$RELEASE_TAG" "release-build/$RELEASE_MOD.wotmod" release-build/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$RELEASE_MOD v$RELEASE_VERSION" \
+            --notes-file release-build/RELEASE_NOTES.md

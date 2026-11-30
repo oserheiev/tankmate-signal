@@ -35,8 +35,8 @@ def main():
     parser.add_argument("--java", default="java")
     args = parser.parse_args()
     ffdec = args.ffdec.resolve()
-    extension = ROOT / "ui" / "SettingsWindowUI.mods.as"
-    target = ROOT / "probe" / "tankmate-settings.swf"
+    extension = ROOT / "src" / "scaleform" / "SettingsWindowUI.mods.as"
+    target = ROOT / "assets" / "scaleform" / "settings-window.swf"
     with tempfile.TemporaryDirectory(prefix="tankmate-ui-") as temporary:
         work = Path(temporary)
         extract_movies(args.game_root, work)
@@ -58,7 +58,7 @@ def main():
         text = text[:end] + extension.read_text(encoding="utf-8") + "\n" + text[end:]
         source.write_text(text, encoding="utf-8")
         subprocess.run([args.java, "-cp", str(ffdec / "ffdec.jar") + ";" + str(ffdec / "lib" / "*"),
-                        str(ROOT / "tools" / "CompileSettingsUi.java"), str(work / "settingsWindow.swf"),
+                        str(ROOT / "tools" / "CompileScaleformUi.java"), str(work / "settingsWindow.swf"),
                         str(work / "lobby.swf"), str(source), str(ffdec / "flashlib" / "playerglobal32_0.swc"),
                         str(target)], check=True)
         metadata = {
@@ -67,7 +67,7 @@ def main():
             "asset_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
             "compiler": "FFDec 26.5.0",
         }
-        target.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        target.with_suffix(".build.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print("Built " + str(target))
 
 

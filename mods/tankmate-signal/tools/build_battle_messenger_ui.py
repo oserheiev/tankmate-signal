@@ -46,8 +46,8 @@ def main():
     parser.add_argument('--java', default='java')
     args = parser.parse_args()
     ffdec = args.ffdec.resolve()
-    extension = (ROOT / 'ui' / 'BattleMessengerUI.mods.as').read_text(encoding='utf-8')
-    target = ROOT / 'probe' / 'tankmate-battle-messenger.swf'
+    extension = (ROOT / 'src' / 'scaleform' / 'BattleMessengerUI.mods.as').read_text(encoding='utf-8')
+    target = ROOT / 'assets' / 'scaleform' / 'battle-messenger.swf'
     with tempfile.TemporaryDirectory(prefix='tankmate-battle-') as temporary:
         work = Path(temporary)
         extract_movies(args.game_root, work)
@@ -65,13 +65,13 @@ def main():
         text = (text[:end] + extension + '\n' + text[end:]).replace(opening, opening + '\n' + imports)
         source.write_text(text, encoding='utf-8')
         subprocess.run([args.java, '-cp', str(ffdec / 'ffdec.jar') + ';' + str(ffdec / 'lib' / '*'),
-                        str(ROOT / 'tools' / 'CompileSettingsUi.java'), str(base), str(battle), str(source),
+                        str(ROOT / 'tools' / 'CompileScaleformUi.java'), str(base), str(battle), str(source),
                         str(ffdec / 'flashlib' / 'playerglobal32_0.swc'), str(target), ROOT_CLASS], check=True)
         metadata = {'base_swf_sha256': hashlib.sha256(base.read_bytes()).hexdigest(),
                     'battle_swf_sha256': hashlib.sha256(battle.read_bytes()).hexdigest(),
                     'extension_sha256': hashlib.sha256(extension.encode('utf-8')).hexdigest(),
                     'asset_sha256': hashlib.sha256(target.read_bytes()).hexdigest(), 'compiler': 'FFDec 26.5.0'}
-        target.with_suffix('.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+        target.with_suffix('.build.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

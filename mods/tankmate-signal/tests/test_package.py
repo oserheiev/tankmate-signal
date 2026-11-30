@@ -18,9 +18,9 @@ class PackageTests(unittest.TestCase):
                              "<name>Tankmate Signal</name><version>1.2.3</version></root>")
             for name, signature in ASSETS.items():
                 if name != missing:
-                    source = {SETTINGS_UI: 'tankmate-settings.swf', WELCOME_UI: 'tankmate-welcome.swf',
-                              BATTLE_UI: 'tankmate-battle-messenger.swf'}.get(name)
-                    content = (Path(__file__).resolve().parents[1] / 'probe' / source).read_bytes() if source else signature
+                    source = {SETTINGS_UI: 'settings-window.swf', WELCOME_UI: 'welcome-dialog.swf',
+                              BATTLE_UI: 'battle-messenger.swf'}.get(name)
+                    content = (Path(__file__).resolve().parents[1] / 'assets' / 'scaleform' / source).read_bytes() if source else signature
                     if name == WELCOME_UI and invalid_welcome:
                         content = signature
                     archive.writestr(name, content)

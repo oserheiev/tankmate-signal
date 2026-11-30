@@ -31,9 +31,10 @@ ASSETS = {
     TEXTURES + "status-rule.png": b"\x89PNG\r\n\x1a\n",
     TEXTURES + "whisper-labels.json": b"{",
 }
-LABELS = Path(__file__).resolve().parents[1] / "probe" / "status-labels.json"
-BATTLE_UI_METADATA = LABELS.with_name("tankmate-battle-messenger.json")
-BATTLE_UI_SOURCE = LABELS.parents[1] / "ui" / "BattleMessengerUI.mods.as"
+ROOT = Path(__file__).resolve().parents[1]
+LABELS = ROOT / "src" / "translations" / "status-labels.json"
+BATTLE_UI_METADATA = ROOT / "assets" / "scaleform" / "battle-messenger.build.json"
+BATTLE_UI_SOURCE = ROOT / "src" / "scaleform" / "BattleMessengerUI.mods.as"
 for _locale in json.loads(LABELS.read_text(encoding="utf-8")):
     for _state in ("online", "offline"):
         ASSETS[f"{TEXTURES}status-{_locale}-{_state}.png"] = b"\x89PNG\r\n\x1a\n"
@@ -113,9 +114,16 @@ def verify_package(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
+    parser.add_argument("--release-version", help="Check the expected version and release settings")
     args = parser.parse_args()
     try:
         version = verify_package(args.package)
+        if args.release_version is not None:
+            if version != args.release_version:
+                raise ValueError(f"Package version {version} does not match {args.release_version}")
+            source = (ROOT / "src" / "python" / "mod_tankmate_signal.py").read_text(encoding="utf-8")
+            if "_SHOW_TEST_NOTIFICATION = False" not in source.splitlines():
+                raise ValueError("Disable the test notification before building a release")
     except (OSError, ValueError, BadZipFile, ElementTree.ParseError, struct.error) as error:
         parser.exit(1, f"Package verification failed: {error}\n")
     print(f"Verified Tankmate Signal {version} ({args.package})")

@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
-from test_notifications import SOURCE, load_mod
+from test_notifications import TRANSLATIONS, load_mod
 
 
 class WelcomeTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class WelcomeTests(unittest.TestCase):
 
     def test_welcome_covers_all_notification_languages_and_formats_both_input_modes(self):
         def catalog(name):
-            return json.loads((SOURCE.parent / (name + '-labels.json')).read_text(encoding='utf-8'))
+            return json.loads((TRANSLATIONS / (name + '-labels.json')).read_text(encoding='utf-8'))
 
         welcome, whisper, status = (catalog(name) for name in ('welcome', 'whisper', 'status'))
         self.assertEqual(set(welcome), set(status))

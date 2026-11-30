@@ -8,9 +8,40 @@ permissions:
   contents: read
 
 jobs:
-  tests:
+  affected:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mods: ${{ steps.select.outputs.mods }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Test monorepo tooling
+        run: python -B -m unittest discover -s tests -v
+      - name: Select affected mods
+        id: select
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mods=$(python -B tools/mod_repository.py affected "$BASE_SHA" "$GITHUB_SHA")
+          echo "mods=$mods" >> "$GITHUB_OUTPUT"
+
+  mod-tests:
+    needs: affected
+    if: needs.affected.outputs.mods != '[]'
+    name: Test ${{ matrix.mod }}
     runs-on: windows-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJSON(needs.affected.outputs.mods) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,4 +50,27 @@ jobs:
         with:
           python-version: '3.13'
       - name: Run regression tests
-        run: python -B -m unittest discover -s tests -v
+        shell: pwsh
+        env:
+          MOD: ${{ matrix.mod }}
+        run: .\Test-Mod.ps1 -Mod $env:MOD
+
+  tests:
+    needs: [affected, mod-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check regression results
+        shell: bash
+        env:
+          SELECTION_RESULT: ${{ needs.affected.result }}
+          MODS: ${{ needs.affected.outputs.mods }}
+          MOD_TEST_RESULT: ${{ needs.mod-tests.result }}
+        run: |
+          [[ "$SELECTION_RESULT" == "success" ]] || exit 1
+          if [[ "$MODS" == "[]" ]]; then
+            [[ "$MOD_TEST_RESULT" == "skipped" ]]
+          else
+            [[ "$MOD_TEST_RESULT" == "success" ]]
+          fi

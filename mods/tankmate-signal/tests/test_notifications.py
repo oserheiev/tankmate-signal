@@ -8,7 +8,8 @@ import unittest
 from unittest.mock import MagicMock, Mock, patch, mock_open
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "probe" / "mod_tankmate_signal.py"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "python" / "mod_tankmate_signal.py"
+TRANSLATIONS = SOURCE.parents[1] / "translations"
 
 
 def load_mod(test_alert=False):
@@ -31,7 +32,7 @@ def load_mod(test_alert=False):
          KEY_ESCAPE=27, KEY_F8=119, KEY_F9=120, KEY_F10=121, KEY_LCONTROL=29, KEY_RCONTROL=157,
          KEY_T=20, KEY_LALT=56, KEY_RALT=184, KEY_LSHIFT=42, KEY_RSHIFT=54)
     stub("ResMgr", isFile=Mock(), openSection=Mock(side_effect=lambda path: SimpleNamespace(
-        asBinary=(SOURCE.parent / Path(path).name).read_bytes())))
+        asBinary=(TRANSLATIONS / Path(path).name).read_bytes())))
     stub("SoundGroups")
     stub("PlayerEvents", g_playerEvents=Mock())
     stub("gui.app_loader.settings", APP_NAME_SPACE=Mock())
@@ -364,8 +365,8 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(self.mod._whisper_strings()["ready"], "Whisper")
 
     def test_translations_cover_the_presence_languages(self):
-        catalog = json.loads((SOURCE.parent / "whisper-labels.json").read_text(encoding="utf-8"))
-        languages = json.loads((SOURCE.parent / "status-labels.json").read_text(encoding="utf-8"))
+        catalog = json.loads((TRANSLATIONS / "whisper-labels.json").read_text(encoding="utf-8"))
+        languages = json.loads((TRANSLATIONS / "status-labels.json").read_text(encoding="utf-8"))
         self.assertEqual(set(catalog), set(languages))
         required = {"ready", "sent", "retry", "pending", "unavailable", "message", "message_hangar",
                     "settings_hotkey", "settings_disabled", "settings_invalid", "settings_save_error",

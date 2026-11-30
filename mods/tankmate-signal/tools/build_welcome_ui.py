@@ -18,8 +18,8 @@ def main():
     parser.add_argument('--java', default='java')
     args = parser.parse_args()
     ffdec = args.ffdec.resolve()
-    extension = ROOT / 'ui' / 'TankmateWelcomeUI.as'
-    target = ROOT / 'probe' / 'tankmate-welcome.swf'
+    extension = ROOT / 'src' / 'scaleform' / 'TankmateWelcomeUI.as'
+    target = ROOT / 'assets' / 'scaleform' / 'welcome-dialog.swf'
     with tempfile.TemporaryDirectory(prefix='tankmate-welcome-') as directory:
         work = Path(directory)
         remaining = {'simpleDialog.swf', 'lobby.swf'}
@@ -47,14 +47,14 @@ def main():
             raise RuntimeError('Native dialog structure changed; inspect before rebuilding')
         source.write_text(text[:end] + extension.read_text(encoding='utf-8') + '\n' + text[end:], encoding='utf-8')
         subprocess.run([args.java, '-cp', str(ffdec / 'ffdec.jar') + ';' + str(ffdec / 'lib' / '*'),
-                        str(ROOT / 'tools' / 'CompileSettingsUi.java'), str(work / 'simpleDialog.swf'),
+                        str(ROOT / 'tools' / 'CompileScaleformUi.java'), str(work / 'simpleDialog.swf'),
                         str(work / 'lobby.swf'), str(source), str(ffdec / 'flashlib' / 'playerglobal32_0.swc'),
                         str(target), 'SimpleDialogUI', 'TankmateWelcomeUI'], check=True)
         metadata = {'base_swf_sha256': hashlib.sha256((work / 'simpleDialog.swf').read_bytes()).hexdigest(),
                     # Normalize checkout line endings, as the compiler input does.
                     'extension_sha256': hashlib.sha256(extension.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
                     'asset_sha256': hashlib.sha256(target.read_bytes()).hexdigest(), 'compiler': 'FFDec 26.5.0'}
-        target.with_suffix('.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+        target.with_suffix('.build.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     print('Built ' + str(target))
 
 

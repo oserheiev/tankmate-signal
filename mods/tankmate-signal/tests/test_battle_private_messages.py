@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock
 
 
-SOURCE = Path(__file__).resolve().parents[1] / 'probe' / 'tankmate_battle_pm.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'src' / 'python' / 'tankmate_battle_pm.py'
 
 
 def load_battle_pm():

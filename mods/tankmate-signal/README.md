@@ -1,0 +1,94 @@
+# Tankmate Signal
+
+A World of Tanks mod for friend presence alerts in the hangar and during battle.
+
+Tankmate Signal shows a plate and plays a chime when a friend comes online or goes offline. Status labels follow the game language. Online is green and offline is red. The initial friends list loads silently. Up to three plates appear at once, with later changes waiting for a slot. Diagnostic messages appear in the game log under `[TankmateSignal]`.
+
+While the game is minimized, alerts pause and every friend status change is queued. The queued alerts appear in order when you restore the game and the hangar or battle HUD is visible.
+
+Online alerts include a message button in the Garage and battle. Hold Ctrl to use the mouse during battle, or press **Ctrl+T** while the alert is visible to message the player on the most recently displayed alert. Holding the shortcut sends once. The button shows when the message has been submitted, when you can retry, or when the recipient lookup is unavailable. Hovering over the button keeps the alert visible while you use it.
+
+Notifications use an angular panel with a profile silhouette, colored status indicator, and a bronze message area. Clan tags appear beside the nickname when available from the game's contact data.
+
+The button and message follow the current game language, with English as a fallback. The message asks to play in a Platoon and mentions that you are in battle when sent during battle.
+
+## Private messages in battle
+
+The **Battle** tab shows the normal chat feed and private messages labeled with both nicknames, such as `[PM] Alex > Shket2022`. Open private chats also have their own tabs. An incoming PM marks its tab unread without changing who receives your current draft. Extra tabs are available through the overflow button.
+
+Hold **Ctrl** to use the mouse. Use **+** to search friends and recent private chats from this game session, or right-click a player on the battle roster and choose **Private message**. Select a conversation and press **Enter** to write to the person shown beside the input. The conversation stays selected after sending. If the game rejects the send locally, the draft stays in the input.
+
+Open chats, game-retained history, and unsent drafts follow you between the Garage and battle. Closing a private tab closes that chat in both views. Private chats remain available with match chat disabled, subject to the game's private-message restrictions.
+
+## Welcome and settings
+
+On first launch, a native welcome window explains the alerts, shows the existing notification banner, and displays your current message shortcut. It opens when the Garage is active and the client has focus. **Got it** saves the acknowledgement in the existing config and skips the welcome on future launches. **X** or **Esc** dismisses it for the current session; it returns next launch until acknowledged. The welcome, Settings labels, alerts, and messages follow the client language across all 25 supported locales, with English as the fallback.
+
+Open **Settings → Mods → Tankmate Signal**. Click **Message hotkey**, then press a key combination. Press **Backspace** or **Delete** while capturing to disable the shortcut, or **Esc** to cancel capture. Click the game's **Apply** or **OK** button to save and activate changes. Closing the window without applying discards your edits.
+
+The **Dev mode** checkbox unlocks test notifications: **Ctrl+F9** for Sauzer_'s online notification and **Ctrl+F10** for offline, regardless of their actual status. Enabling it does not show a notification automatically. Dev mode defaults off and its saved value persists across launches. These combinations remain reserved for testing.
+
+**No settings-menu dependencies are needed.** The mod includes its Settings UI extension and uses the game's native tab, key-field, and checkbox components. Aslain Mod Menu and OpenWG are not required. The Controls tab has no Tankmate Signal section.
+
+Both values are saved in `mods/configs/tankmate_signal.json`, for example `{ "whisper_hotkey": "CTRL+T", "dev_mode": false }`. You can also edit this file while the game is closed. If it is missing, the mod uses **Ctrl+T** with Dev mode off. Old config files containing only the shortcut remain valid. The mod does not read Aslain/Mod Menu settings.
+
+## Build and install
+
+Close World of Tanks. Open 64-bit Windows PowerShell 5.1 or PowerShell 7 in the repository root and pass the folder containing the game's `win64` and `mods` directories.
+
+```powershell
+$gameRoot = 'C:\Games\World_of_Tanks_EU'
+.\Build-AndInstall.ps1 -Mod tankmate-signal -GameRoot $gameRoot
+```
+
+The script uses the installed client's Python runtime. It builds `mods/tankmate-signal/dist/tankmate-signal.wotmod` and installs it into the highest-numbered folder under the game's `mods` directory. Rerun it after updating the client. The package includes its own translations from the status, message and welcome catalogs and uses the current game language when available, with an English fallback.
+
+To uninstall, close WoT and remove `tankmate-signal.wotmod` from the corresponding game version's `mods` directory.
+
+## Test the notification
+
+Enable **Dev mode** in **Settings → Mods → Tankmate Signal**, click **Apply**, and use **Ctrl+F9 / Ctrl+F10** in the hangar or a battle replay. Turn Dev mode off and apply to disable those shortcuts again.
+
+If the sample is missing, search the game's `game.log` for `tankmate-signal.wotmod` to check whether WoT accepted the package, then for `[TankmateSignal]` to check mod initialization and alerts. A `compression not supported` error means the package should be rebuilt with this installer. WoT Safe Mode disables mods.
+
+## Development checks
+
+The regression tests use Python 3 and mock the WoT client API. GitHub Actions runs them when Tankmate Signal or shared tooling changes. Run these commands from the repository root.
+
+```powershell
+.\Test-Mod.ps1 -Mod tankmate-signal
+.\Build-AndInstall.ps1 -Mod tankmate-signal -GameRoot $gameRoot -PackageOnly
+python -B mods/tankmate-signal/tools/verify_package.py mods/tankmate-signal/dist/tankmate-signal.wotmod
+```
+
+`-PackageOnly` builds the archive without writing to the game's mods folder. The verifier checks the manifest, assets, ZIP headers, and checksums. Before distributing a build, try the sample alert in the hangar and in a battle replay, including the countdown, and check a real friend status change while minimized and after restoring the window. Rebuild with the sample flag disabled before sharing the package.
+
+Also check **Settings → Mods → Tankmate Signal** in the client: confirm both tab levels, key capture, checkbox description, Apply/OK, Cancel, and the persisted Dev mode value after a restart. Verify that the original Settings tabs still work. The automated UI tests use mocked game APIs and do not verify actual rendering or client input routing.
+
+The bundled `assets/scaleform/settings-window.swf` is built from the stock Settings UI and `src/scaleform/SettingsWindowUI.mods.as`. Regenerate it when the client's Settings UI changes, using Java 17+ and the portable FFDec 26.5.0 distribution.
+
+```powershell
+python -B mods/tankmate-signal/tools/build_settings_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
+```
+
+The companion `.build.json` records the stock SWF, extension source, and generated asset checksums. Normal packaging and installation use the checked-in SWF and generate the PNG textures from `src/translations/` and the drawing code in the mod's build script. These builds require neither Java nor FFDec.
+
+The welcome uses the client's native SimpleDialog frame and button, with its own root class and the mod's existing banner textures. Rebuild `assets/scaleform/welcome-dialog.swf` and its checksum metadata after changing `src/scaleform/TankmateWelcomeUI.as`.
+
+```powershell
+python -B mods/tankmate-signal/tools/build_welcome_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
+```
+
+The battle PM interface extends the stock `battleMessenger.swf`. Rebuild `assets/scaleform/battle-messenger.swf` and its checksum metadata after editing `src/scaleform/BattleMessengerUI.mods.as` or updating the client's battle movies.
+
+```powershell
+python -B mods/tankmate-signal/tools/build_battle_messenger_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
+```
+
+In a live battle, verify inline PMs, the picker and roster menu, the recipient displayed when pressing Enter, unread tabs, draft retention, and returning to the Garage. Also try with match chat disabled and with a PM arriving while a team draft is open. Replays have no live PM tabs.
+
+## Release from main
+
+In GitHub, open **Actions → Release mod → Run workflow**, select `main`, and enter `tankmate-signal` as the mod. Choose `patch`, `minor`, or `major` to increase the version, or `none` to keep the version in `VERSION`. Leave **Publish a GitHub Release** unchecked to build a test artifact without changing `main`.
+
+A publish run verifies the package, commits the new mod version to `main`, and tags the release commit as `tankmate-signal/v<version>`. Each release includes the multilingual `.wotmod` and its SHA-256 checksum. Copy the mod into the active version folder under the game's `mods` directory while WoT is closed.

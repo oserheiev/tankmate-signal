@@ -1,3 +1,4 @@
 *.pyc
 *.wotmod
 .dev-tools/
+/mods/*/dist/
