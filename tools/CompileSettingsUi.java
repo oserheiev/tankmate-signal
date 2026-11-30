@@ -11,15 +11,15 @@ import java.util.List;
 /** Developer-only compiler; the game loads the resulting SWF without Java. */
 public class CompileSettingsUi {
     public static void main(String[] args) throws Exception {
-        if (args.length != 5 && args.length != 7) {
-            throw new IllegalArgumentException("Expected original SWF, lobby SWF, AS source, playerglobal SWC, output");
+        if (args.length < 5 || args.length > 7) {
+            throw new IllegalArgumentException("Expected original SWF, dependency SWF, AS source, playerglobal SWC, output, optional root and rename");
         }
         Configuration.playerLibLocation.set(args[3]);
         var movie = new SWF(Files.newInputStream(Path.of(args[0])), false);
         var lobby = new SWF(Files.newInputStream(Path.of(args[1])), false);
         var dependencies = List.of(lobby);
         movie.setAbcIndexDependencies(dependencies);
-        var rootName = args.length == 7 ? args[5] : "SettingsWindowUI";
+        var rootName = args.length >= 6 ? args[5] : "SettingsWindowUI";
         var root = movie.getAS3Packs().stream()
                 .filter(pack -> pack.getClassPath().toString().equals(rootName))
                 .findFirst().orElseThrow();

@@ -25,6 +25,43 @@ function Publish-Package([string] $Staging, [string] $Destination) {
     }
 }
 
+function Test-BattleMessengerCompatibility([string] $GameRoot, [string] $MetadataPath) {
+    $packageDirectory = Join-Path $GameRoot 'res/packages'
+    if (-not (Test-Path -LiteralPath $packageDirectory -PathType Container)) {
+        return  # The release builder has only the Python runtime.
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $metadata = Get-Content -LiteralPath $MetadataPath -Raw | ConvertFrom-Json
+    $expected = @{
+        'gui/flash/battleMessenger.swf' = $metadata.base_swf_sha256
+        'gui/flash/battle.swf' = $metadata.battle_swf_sha256
+    }
+    foreach ($packageFile in (Get-ChildItem -LiteralPath $packageDirectory -Filter 'gui*.pkg' -File | Sort-Object Name)) {
+        $archive = [IO.Compression.ZipFile]::OpenRead($packageFile.FullName)
+        try {
+            foreach ($name in @($expected.Keys)) {
+                $entry = $archive.GetEntry($name)
+                if ($null -eq $entry) { continue }
+                $stream = $entry.Open()
+                try {
+                    $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
+                } finally {
+                    $stream.Dispose()
+                }
+                if ($hash -ne $expected[$name]) {
+                    throw "The installed $name changed. Rebuild the native extension with tools/build_battle_pm_ui.py before packaging."
+                }
+                $expected.Remove($name)
+            }
+        } finally {
+            $archive.Dispose()
+        }
+    }
+    if ($expected.Count) {
+        throw 'Could not locate the native battle messenger in the installed client packages.'
+    }
+}
+
 function Write-StatusTexture([string] $Text, [Drawing.Color] $Color, [string] $Path) {
     $bitmap = [Drawing.Bitmap]::new(320, 44)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
@@ -176,6 +213,7 @@ if (-not (Test-Path -LiteralPath $pythonDll -PathType Leaf)) {
 }
 $pythonDll = (Get-Item -LiteralPath $pythonDll).FullName
 $probeRoot = Join-Path $PSScriptRoot 'probe'
+Test-BattleMessengerCompatibility $GameRoot (Join-Path $probeRoot 'tankmate-battle-messenger.json')
 $version = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'VERSION')).Trim()
 if ($version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
     throw "VERSION must contain a major.minor.patch version."
@@ -349,6 +387,7 @@ public static class WotProbePython
 }
 
 $bytecode = [IO.Path]::GetTempFileName()
+$battlePmBytecode = [IO.Path]::GetTempFileName()
 $statusImages = [ordered]@{}
 $textureRoot = 'res/gui/maps/icons/tankmate_signal'
 $buildStaging = "$package.$([guid]::NewGuid().ToString('N')).tmp"
@@ -410,15 +449,20 @@ try {
 
     $sourceLiteral = ConvertTo-PythonPathLiteral $source
     $bytecodeLiteral = ConvertTo-PythonPathLiteral $bytecode
+    $battlePmSourceLiteral = ConvertTo-PythonPathLiteral (Join-Path $probeRoot 'tankmate_battle_pm.py')
+    $battlePmBytecodeLiteral = ConvertTo-PythonPathLiteral $battlePmBytecode
     [WotProbePython]::Run($pythonDll, @"
 import imp
 import marshal
 
-with open(u$sourceLiteral, 'rb') as source:
-    code = compile(source.read().replace('\r\n', '\n'), '$moduleName.py', 'exec')
-with open(u$bytecodeLiteral, 'wb') as bytecode:
-    bytecode.write(imp.get_magic() + '\x00' * 4)
-    marshal.dump(code, bytecode)
+for source_path, bytecode_path, module in (
+        (u$sourceLiteral, u$bytecodeLiteral, '$moduleName.py'),
+        (u$battlePmSourceLiteral, u$battlePmBytecodeLiteral, 'tankmate_battle_pm.py')):
+    with open(source_path, 'rb') as source:
+        code = compile(source.read().replace('\r\n', '\n'), module, 'exec')
+    with open(bytecode_path, 'wb') as bytecode:
+        bytecode.write(imp.get_magic() + '\x00' * 4)
+        marshal.dump(code, bytecode)
 "@)
 
     $manifest = @"
@@ -431,9 +475,11 @@ with open(u$bytecodeLiteral, 'wb') as bytecode:
 "@
     $assets = [ordered]@{
         "res/scripts/client/gui/mods/$moduleName.pyc" = $bytecode
+        "res/scripts/client/gui/mods/tankmate_battle_pm.pyc" = $battlePmBytecode
         "$textureRoot/whisper-labels.json" = $whisperLabelsPath
         "res/gui/flash/tankmateSettings.swf" = (Join-Path $probeRoot 'tankmate-settings.swf')
         "res/gui/flash/tankmateWelcome.swf" = (Join-Path $probeRoot 'tankmate-welcome.swf')
+        "res/gui/flash/battleMessenger.swf" = (Join-Path $probeRoot 'tankmate-battle-messenger.swf')
         "$textureRoot/welcome-labels.json" = (Join-Path $probeRoot 'welcome-labels.json')
     }
     foreach ($name in $statusImages.Keys) { $assets[$name] = $statusImages[$name] }
@@ -463,7 +509,7 @@ with open(u$bytecodeLiteral, 'wb') as bytecode:
             [Text.UTF8Encoding]::new($false))
     }
 } finally {
-    foreach ($temporaryFile in (@($bytecode, $buildStaging, $installStaging) + @($statusImages.Values))) {
+    foreach ($temporaryFile in (@($bytecode, $battlePmBytecode, $buildStaging, $installStaging) + @($statusImages.Values))) {
         if ($temporaryFile -and (Test-Path -LiteralPath $temporaryFile)) {
             Remove-Item -LiteralPath $temporaryFile
         }

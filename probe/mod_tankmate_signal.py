@@ -101,6 +101,7 @@ _welcome_read = False
 _welcome_shown = False
 _welcome_factory = None
 _welcome_view = None
+_uninstall_battle_pm = None
 
 
 def _has_presence(user):
@@ -1207,8 +1208,18 @@ def _tick():
 
 
 def init():
-    global _callback, _original_register_component, _original_handle_key_event
+    global _callback, _original_register_component, _original_handle_key_event, _uninstall_battle_pm
     _load_settings()
+    try:
+        from gui.mods import tankmate_battle_pm
+    except ImportError:
+        tankmate_battle_pm = None
+    if tankmate_battle_pm is not None:
+        try:
+            _uninstall_battle_pm = tankmate_battle_pm.install(_xmpp.get, BattleReplay.isPlaying, _log)
+        except Exception:
+            _log('could not initialize battle private messaging')
+            traceback.print_exc()
     _original_handle_key_event = game.handleKeyEvent
     game.handleKeyEvent = _handle_key_event
     _original_register_component = SharedPage._onRegisterFlashComponent
@@ -1224,7 +1235,10 @@ def init():
 
 
 def fini():
-    global _battle_page_ref, _callback, _scene, _pressed_whisper, _test_friend_lookup
+    global _battle_page_ref, _callback, _scene, _pressed_whisper, _test_friend_lookup, _uninstall_battle_pm
+    if _uninstall_battle_pm is not None:
+        _uninstall_battle_pm()
+        _uninstall_battle_pm = None
     _unregister_welcome()
     _unregister_settings()
     if _test_friend_lookup is not None:

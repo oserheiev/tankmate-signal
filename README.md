@@ -12,6 +12,16 @@ Notifications use an angular panel with a profile silhouette, colored status ind
 
 The button and message follow the current game language, with English as a fallback. The message asks to play in a Platoon and mentions that you are in battle when sent during battle.
 
+## Private messages in battle
+
+The **Battle** tab shows the normal chat feed and private messages labeled with both nicknames, such as `[PM] Alex > Shket2022`. Open private chats also have their own tabs. An incoming PM marks its tab unread without changing who receives your current draft. Extra tabs are available through the overflow button.
+
+Hold **Ctrl** to use the mouse. Use **+** to search friends and recent private chats from this game session, or right-click a player on the battle roster and choose **Private message**. Select a conversation and press **Enter** to write to the person shown beside the input. The conversation stays selected after sending. If the game rejects the send locally, the draft stays in the input.
+
+Open chats, game-retained history, and unsent drafts follow you between the Garage and battle. Closing a private tab closes that chat in both views. Private chats remain available with match chat disabled, subject to the game's private-message restrictions.
+
+## Welcome and settings
+
 On first launch, a native welcome window explains the alerts, shows the existing notification banner, and displays your current message shortcut. It opens when the Garage is active and the client has focus. **Got it** saves the acknowledgement in the existing config and skips the welcome on future launches. **X** or **Esc** dismisses it for the current session; it returns next launch until acknowledged. The welcome, Settings labels, alerts, and messages follow the client language across all 25 supported locales, with English as the fallback.
 
 Open **Settings → Mods → Tankmate Signal**. Click **Message hotkey**, then press a key combination. Press **Backspace** or **Delete** while capturing to disable the shortcut, or **Esc** to cancel capture. Click the game's **Apply** or **OK** button to save and activate changes. Closing the window without applying discards your edits.
@@ -68,6 +78,14 @@ The welcome uses the client's native SimpleDialog frame and button, with its own
 ```powershell
 python tools/build_welcome_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
 ```
+
+The battle PM interface extends the stock `battleMessenger.swf`. Rebuild the bundled movie and checksum metadata after editing `ui/BattleMessengerUI.mods.as` or updating the client's battle movies.
+
+```powershell
+python tools/build_battle_pm_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
+```
+
+In a live battle, verify inline PMs, the picker and roster menu, the recipient displayed when pressing Enter, unread tabs, draft retention, and returning to the Garage. Also try with match chat disabled and with a PM arriving while a team draft is open. Replays have no live PM tabs.
 
 ## Release from main
 

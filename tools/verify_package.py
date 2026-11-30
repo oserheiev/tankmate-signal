@@ -1,6 +1,7 @@
 """Check a built Tankmate Signal archive before installing or distributing it."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -13,11 +14,15 @@ import zlib
 MODULE = "res/scripts/client/gui/mods/mod_tankmate_signal.pyc"
 SETTINGS_UI = "res/gui/flash/tankmateSettings.swf"
 WELCOME_UI = "res/gui/flash/tankmateWelcome.swf"
+BATTLE_UI = "res/gui/flash/battleMessenger.swf"
+BATTLE_PM_MODULE = "res/scripts/client/gui/mods/tankmate_battle_pm.pyc"
 TEXTURES = "res/gui/maps/icons/tankmate_signal/"
 ASSETS = {
     MODULE: b"\x03\xf3\r\n",  # Python 2.7 bytecode magic
     SETTINGS_UI: b"CWS",
     WELCOME_UI: b"CWS",
+    BATTLE_UI: b"CWS",
+    BATTLE_PM_MODULE: b"\x03\xf3\r\n",
     TEXTURES + "welcome-labels.json": b"{",
     TEXTURES + "plate.png": b"\x89PNG\r\n\x1a\n",
     TEXTURES + "profile-online.png": b"\x89PNG\r\n\x1a\n",
@@ -27,6 +32,8 @@ ASSETS = {
     TEXTURES + "whisper-labels.json": b"{",
 }
 LABELS = Path(__file__).resolve().parents[1] / "probe" / "status-labels.json"
+BATTLE_UI_METADATA = LABELS.with_name("tankmate-battle-messenger.json")
+BATTLE_UI_SOURCE = LABELS.parents[1] / "ui" / "BattleMessengerUI.mods.as"
 for _locale in json.loads(LABELS.read_text(encoding="utf-8")):
     for _state in ("online", "offline"):
         ASSETS[f"{TEXTURES}status-{_locale}-{_state}.png"] = b"\x89PNG\r\n\x1a\n"
@@ -77,6 +84,22 @@ def verify_package(path):
         if len(body) + 8 != size or not all(name in body for name in (
                 b"TankmateWelcomeUI", b"as_setTankmateWelcome", b"plate.png", b"shortcut-keycap.png")):
             raise ValueError("Welcome UI does not provide the native welcome bridge")
+
+        battle = archive.read(BATTLE_UI)
+        try:
+            body = zlib.decompress(battle[8:])
+            size = struct.unpack("<I", battle[4:8])[0]
+        except (zlib.error, struct.error):
+            raise ValueError("Invalid battle messenger SWF")
+        if len(body) + 8 != size or not all(name in body for name in (
+                b"battleMessengerUI", b"as_setTankmateConversations", b"as_openTankmatePicker")):
+            raise ValueError("Battle messenger does not provide the private chat bridge")
+        metadata = json.loads(BATTLE_UI_METADATA.read_text(encoding="utf-8"))
+        if hashlib.sha256(battle).hexdigest() != metadata["asset_sha256"]:
+            raise ValueError("Battle messenger checksum differs from its build metadata")
+        extension = BATTLE_UI_SOURCE.read_text(encoding="utf-8").encode("utf-8")
+        if hashlib.sha256(extension).hexdigest() != metadata["extension_sha256"]:
+            raise ValueError("Battle messenger movie must be rebuilt from the current source")
 
         manifest = ElementTree.fromstring(archive.read(MANIFEST))
         version = manifest.findtext("version", default="")
