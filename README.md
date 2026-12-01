@@ -3,6 +3,7 @@
 | Mod | Description |
 | --- | --- |
 | [Tankmate Signal](mods/tankmate-signal/README.md) | Friend presence alerts and private messaging in battle. |
+| [Frontline](mods/frontline/README.md) | Dynamic nearest-tank boundary on the battle minimap. |
 
 ## Test, build, and install
 

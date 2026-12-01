@@ -1,0 +1,110 @@
+"""Translate native minimap data and store Frontline settings."""
+
+import json
+import os
+from collections import namedtuple
+
+
+_PRESETS = (50, 100, 150)
+LINE_STYLES = ('angular', 'smooth')
+Settings = namedtuple('Settings', 'distance style')
+
+
+def _read_config(path):
+    for candidate in (path, path + '.bak'):
+        try:
+            with open(candidate, 'rb') as stream:
+                config = json.load(stream)
+            if isinstance(config, dict):
+                return config
+        except (IOError, ValueError):
+            pass
+    return {}
+
+
+def read_settings(path):
+    config = _read_config(path)
+    distance, style = config.get('check_distance'), config.get('line_style')
+    return Settings(int(distance) if distance in _PRESETS else 50,
+                    style if style in LINE_STYLES else 'angular')
+
+
+def write_settings(path, value):
+    if value.distance not in _PRESETS or value.style not in LINE_STYLES:
+        return False
+    settings = _read_config(path)
+    settings.update(check_distance=int(value.distance), line_style=value.style)
+    directory = os.path.dirname(os.path.abspath(path))
+    if not os.path.isdir(directory):
+        os.makedirs(directory)
+    temporary, backup = path + '.tmp', path + '.bak'
+    try:
+        with open(temporary, 'wb') as stream:
+            stream.write((json.dumps(settings, indent=2) + '\n').encode('utf-8'))
+        had_original = os.path.isfile(path)
+        if had_original:
+            if os.path.isfile(backup):
+                os.remove(backup)
+            os.rename(path, backup)
+        try:
+            os.rename(temporary, path)
+        except OSError:
+            if had_original:
+                os.rename(backup, path)
+            raise
+        if os.path.isfile(backup):
+            try:
+                os.remove(backup)
+            except OSError:
+                pass
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+    return True
+
+
+def read_positions(roster, entries, team, attached_id, attached_position, live_locations, matrix_position):
+    allies, spotted, living = {}, {}, set()
+    for vehicle in roster:
+        if not vehicle.isAlive():
+            continue
+        vehicle_id = vehicle.vehicleID
+        is_ally = vehicle.team == team
+        if not is_ally:
+            living.add(vehicle_id)
+        if is_ally and vehicle_id == attached_id and attached_position is not None:
+            allies[vehicle_id] = attached_position
+            continue
+        entry = entries.get(vehicle_id)
+        if entry is None or not entry.isActive() or entry.getLocation() not in live_locations:
+            continue
+        matrix = entry.getMatrix()
+        if matrix is not None:
+            (allies if is_ally else spotted)[vehicle_id] = matrix_position(matrix)
+    return allies, spotted, living
+
+
+def world_position(vector):
+    return vector[0], vector[2]
+
+
+def opening_bases(bases, team):
+    ally, enemy = [], []
+    for owner, position, _ in bases:
+        if owner == team:
+            ally.append(world_position(position))
+        elif owner:
+            enemy.append(world_position(position))
+    return tuple(ally + enemy) if len(ally) == len(enemy) == 1 else ()
+
+
+def create_payload(bounds, segments, regions=()):
+    (left, bottom), (right, top) = bounds
+    width, height = float(right - left), float(top - bottom)
+
+    def project(x, z):
+        return [(x - left) / width, (top - z) / height]
+
+    lines = [[style, project(*a), project(*b)] for style, a, b in segments]
+    fills = [[team] + [project(*point) for point in polygon] for team, polygon in regions]
+    return lines, fills
