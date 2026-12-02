@@ -47,6 +47,9 @@ def main():
         imports = "\n".join("   import " + name + ";" for name in (
             "flash.display.Sprite", "flash.events.Event", "flash.text.TextField", "flash.text.TextFormat",
             "flash.utils.getDefinitionByName", "scaleform.clik.events.IndexEvent",
+            "scaleform.clik.data.DataProvider", "scaleform.clik.events.ButtonEvent", "scaleform.clik.events.ListEvent",
+            "net.wg.data.constants.Linkages", "net.wg.gui.components.controls.SoundButtonEx",
+            "net.wg.gui.components.controls.DropdownMenu",
             "net.wg.gui.lobby.settings.vo.TabsDataVo", "net.wg.gui.components.advanced.ButtonBarEx",
             "net.wg.gui.lobby.settings.components.KeyInput", "net.wg.gui.components.controls.CheckBox",
             "net.wg.gui.components.advanced.FieldSet"))

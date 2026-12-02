@@ -22,13 +22,17 @@ Open chats, game-retained history, and unsent drafts follow you between the Gara
 
 ## Welcome and settings
 
-On first launch, a native welcome window explains the alerts, shows the existing notification banner, and displays your current message shortcut. It opens when the Garage is active and the client has focus. **Got it** saves the acknowledgement in the existing config and skips the welcome on future launches. **X** or **Esc** dismisses it for the current session; it returns next launch until acknowledged. The welcome, Settings labels, alerts, and messages follow the client language across all 25 supported locales, with English as the fallback.
+On first launch, the classic native welcome explains the alerts, shows the existing banner, and displays your current message shortcut. It opens when the Garage has focus. **Got it** saves acknowledgement. **X** or **Esc** defers it until the next launch. When Frontline is also installed and both welcomes are due, they open one at a time. The welcome, Settings labels, alerts, and messages follow the client language across all 25 supported locales, with English as the fallback.
 
 Open **Settings → Mods → Tankmate Signal**. Click **Message hotkey**, then press a key combination. Press **Backspace** or **Delete** while capturing to disable the shortcut, or **Esc** to cancel capture. Click the game's **Apply** or **OK** button to save and activate changes. Closing the window without applying discards your edits.
+
+From the Garage, **Show welcome** opens the welcome again. Closing it returns you to the same Settings tab with your pending edits.
 
 The **Dev mode** checkbox unlocks test notifications: **Ctrl+F9** for Sauzer_'s online notification and **Ctrl+F10** for offline, regardless of their actual status. Enabling it does not show a notification automatically. Dev mode defaults off and its saved value persists across launches. These combinations remain reserved for testing.
 
 **No settings-menu dependencies are needed.** The mod includes its Settings UI extension and uses the game's native tab, key-field, and checkbox components. Aslain Mod Menu and OpenWG are not required. The Controls tab has no Tankmate Signal section.
+
+Frontline uses the same native **Mods** tab and appears next to Tankmate Signal when both are installed. Update both packages together if you use both mods.
 
 Both values are saved in `mods/configs/tankmate_signal.json`, for example `{ "whisper_hotkey": "CTRL+T", "dev_mode": false }`. You can also edit this file while the game is closed. If it is missing, the mod uses **Ctrl+T** with Dev mode off. Old config files containing only the shortcut remain valid. The mod does not read Aslain/Mod Menu settings.
 

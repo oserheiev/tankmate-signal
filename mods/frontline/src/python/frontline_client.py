@@ -34,6 +34,22 @@ def write_settings(path, value):
         return False
     settings = _read_config(path)
     settings.update(check_distance=int(value.distance), line_style=value.style)
+    _write_config(path, settings)
+    return True
+
+
+def welcome_acknowledged(path):
+    return _read_config(path).get('welcome_read') is True
+
+
+def acknowledge_welcome(path):
+    settings = _read_config(path)
+    settings['welcome_read'] = True
+    _write_config(path, settings)
+    return True
+
+
+def _write_config(path, settings):
     directory = os.path.dirname(os.path.abspath(path))
     if not os.path.isdir(directory):
         os.makedirs(directory)
@@ -60,7 +76,6 @@ def write_settings(path, value):
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
-    return True
 
 
 def read_positions(roster, entries, team, attached_id, attached_position, live_locations, matrix_position):

@@ -10,8 +10,8 @@ import Math
 from constants import ARENA_BONUS_TYPE, ARENA_PERIOD
 from gui.Scaleform.daapi.view.battle.classic.minimap import ClassicMinimapComponent
 from gui.battle_control.battle_constants import VEHICLE_LOCATION
-from gui.mods.frontline_client import (LINE_STYLES, Settings, create_payload, opening_bases,
-                                       read_positions, read_settings, world_position, write_settings)
+from gui.mods.frontline_client import (acknowledge_welcome, create_payload, opening_bases,
+                                       read_positions, read_settings, welcome_acknowledged, world_position)
 from gui.mods.frontline_model import Frontline
 from gui.mods.frontline_style import smooth_paths
 
@@ -20,6 +20,7 @@ _LOG = logging.getLogger('Frontline')
 _CONFIG = os.path.join('mods', 'configs', 'frontline.json')
 _ACTIVE = {}
 _ORIGINALS = {}
+_ui = None
 _LIVE_LOCATIONS = (VEHICLE_LOCATION.AOI, VEHICLE_LOCATION.FAR, VEHICLE_LOCATION.AOI_TO_FAR)
 
 
@@ -79,9 +80,7 @@ class Overlay(object):
         flash = view.flashObject
         if not self.ready:
             flash.as_setFrontlineEnabled(True)
-            self._sync_settings(flash, False)
             self.ready = True
-        self._handle_settings(flash)
 
         replay = BattleReplay.g_replayCtrl
         if replay is not None and replay.isTimeWarpInProgress:
@@ -115,25 +114,6 @@ class Overlay(object):
             lines, fills = smooth_paths(lines, fills)
         self._draw(flash, (lines, fills))
 
-    def _sync_settings(self, flash, error):
-        flash.as_setFrontlineSettings(self.settings.distance, self.settings.style == 'smooth', error)
-
-    def _handle_settings(self, flash):
-        distance = flash.as_takeFrontlineDistance() or self.settings.distance
-        choice = flash.as_takeFrontlineStyle()
-        style = LINE_STYLES[int(choice) - 1] if choice in (1, 2) else self.settings.style
-        pending = Settings(distance, style)
-        if pending == self.settings:
-            return
-        error = False
-        try:
-            if write_settings(_CONFIG, pending):
-                self.settings = pending
-        except (IOError, OSError):
-            _LOG.exception('Could not save the frontline setting')
-            error = True
-        self._sync_settings(flash, error)
-
     def _draw(self, flash, frame):
         if frame != self.last_frame:
             flash.as_drawFrontline(*frame)
@@ -161,15 +141,33 @@ def _dispose(view):
 
 
 def init():
+    global _ui
     if _ORIGINALS:
         return
     for name, hook in (('_populate', _populate), ('_dispose', _dispose)):
         _ORIGINALS[name] = getattr(ClassicMinimapComponent, name)
         setattr(ClassicMinimapComponent, name, hook)
+    try:
+        from gui.mods.frontline_mod_ui import owner
+        from gui.mods.frontline_settings import FrontlineSettings
+        from gui.mods.frontline_welcome import build_payload
+        _ui = owner()
+        can_reopen = getattr(_ui.welcomes, 'can_reopen', lambda: False)
+        _ui.settings.register('frontline.settings', 'frontlineSettings.swf',
+                              lambda window: FrontlineSettings(window, _CONFIG, _apply_preferences, can_reopen()))
+        _ui.welcomes.register('frontline', 10, 'frontlineWelcome.swf', lambda: welcome_acknowledged(_CONFIG),
+                              _save_welcome, build_payload)
+    except Exception:
+        _LOG.exception('Could not register the native Frontline UI')
     _LOG.info('Loaded')
 
 
 def fini():
+    global _ui
+    if _ui is not None:
+        _ui.welcomes.unregister('frontline')
+        _ui.settings.unregister('frontline.settings')
+        _ui = None
     for overlay in _ACTIVE.values():
         overlay.stop()
     _ACTIVE.clear()
@@ -178,3 +176,16 @@ def fini():
         if getattr(current, 'im_func', current) is hook:
             setattr(ClassicMinimapComponent, name, _ORIGINALS[name])
     _ORIGINALS.clear()
+
+
+def _apply_preferences(value):
+    for overlay in _ACTIVE.values():
+        overlay.settings = value
+
+
+def _save_welcome():
+    try:
+        return acknowledge_welcome(_CONFIG)
+    except (IOError, OSError):
+        _LOG.exception('Could not save the Frontline welcome acknowledgement')
+        return False

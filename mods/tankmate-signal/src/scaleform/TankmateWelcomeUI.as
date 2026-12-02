@@ -8,6 +8,9 @@
       private var fitScale:Number = 1;
       private var welcomeContent:Sprite;
       private var welcomeImages:Array = [];
+      private var welcomeInput:Object;
+      private var escapeDown:Boolean = false;
+      private static const FRONTLINE_MAP_SIZE:Number = 700;
 
       override public function get width() : Number
       {
@@ -58,7 +61,7 @@
          textField.visible = false;
          super.applyLayout();
          thirdBtn.x = Math.round((width - thirdBtn.width) / 2);
-         thirdBtn.y = Math.round(352 * fitScale);
+         thirdBtn.y = Math.round(329 * fitScale);
       }
 
       private function sizeWelcomeButton() : void
@@ -130,6 +133,9 @@
             return;
          }
          this.welcomeContent = new Sprite();
+         var inputClass:Class = getDefinitionByName("scaleform.clik.managers.InputDelegate") as Class;
+         this.welcomeInput = inputClass["getInstance"]();
+         this.welcomeInput.addEventListener(InputEvent.INPUT, this.onWelcomeInput, false, 1000, true);
          this.welcomeContent.scaleX = this.welcomeContent.scaleY = width / DESIGN_WIDTH;
          thirdBtn.dynamicSizeByText = false;
          thirdBtn.useHtmlText = true;
@@ -143,16 +149,21 @@
          this.welcomeContent.mouseChildren = false;
          addChild(this.welcomeContent);
          this.welcomeContent.graphics.beginFill(0, 0);
-         this.welcomeContent.graphics.drawRect(0, 0, 1760, 820);
+         this.welcomeContent.graphics.drawRect(0, 0, DESIGN_WIDTH, 820);
          this.welcomeContent.graphics.endFill();
+         if(data.mapImage != null)
+         {
+            this.buildFrontlinePreview(data);
+            invalidateLayout();
+            updateStage(App.appWidth, App.appHeight);
+            return;
+         }
          this.welcomeContent.graphics.beginFill(0x666342, 0.16);
          this.welcomeContent.graphics.drawRect(0, 0, 1760, 300);
          this.welcomeContent.graphics.endFill();
          this.welcomeContent.graphics.lineStyle(1, 0xC7B78E, 0.6);
          this.welcomeContent.graphics.moveTo(48, 300);
          this.welcomeContent.graphics.lineTo(1712, 300);
-         this.welcomeContent.graphics.moveTo(0, 820);
-         this.welcomeContent.graphics.lineTo(1760, 820);
          this.welcomeContent.graphics.lineStyle(1, 0xC7B78E, 0.3);
          this.welcomeContent.graphics.moveTo(574, 346);
          this.welcomeContent.graphics.lineTo(574, 786);
@@ -233,6 +244,11 @@
 
       override protected function onDispose() : void
       {
+         if(this.welcomeInput != null)
+         {
+            this.welcomeInput.removeEventListener(InputEvent.INPUT, this.onWelcomeInput);
+            this.welcomeInput = null;
+         }
          for each(var item:Object in this.welcomeImages)
          {
             item.image.removeEventListener(Event.CHANGE, this.onWelcomeImage);
@@ -245,4 +261,73 @@
             this.welcomeContent = null;
          }
          super.onDispose();
+      }
+
+      private function onWelcomeInput(event:InputEvent) : void
+      {
+         if(window == null || event.details.code != Keyboard.ESCAPE ||
+               (!this.escapeDown && !canCloseFromInputDetails(event.details)))
+         {
+            return;
+         }
+         event.handled = true;
+         event.preventDefault();
+         event.stopImmediatePropagation();
+         if(event.details.value == InputValue.KEY_DOWN)
+         {
+            this.escapeDown = true;
+         }
+         else if(event.details.value == InputValue.KEY_UP)
+         {
+            this.escapeDown = false;
+            if(onTryClosingS())
+            {
+               onWindowCloseS();
+            }
+         }
+      }
+
+      private function buildFrontlinePreview(data:Object) : void
+      {
+         var mapX:Number = 72;
+         var mapY:Number = 56;
+         var size:Number = FRONTLINE_MAP_SIZE;
+         this.welcomeContent.graphics.beginFill(0x282820);
+         this.welcomeContent.graphics.drawRect(mapX, mapY, size, size);
+         this.welcomeContent.graphics.endFill();
+         this.welcomeImage(data.mapImage, mapX, mapY, size, size);
+
+         this.welcomeText(data.title, 840, 66, 848, 110, 88, true);
+         var intro:TextField = this.welcomeText(data.intro, 844, 194, 844, 120, 42);
+         intro.autoSize = "left";
+         var body:TextField = this.welcomeText(data.description.join("\n\n"),
+                                              844, intro.y + intro.height + 20, 844, 150, 39);
+         body.autoSize = "left";
+         if(data.legend != null)
+         {
+            var rowY:Number = body.y + body.height + 24;
+            var dashLengths:Array = [94, 15, 5, 15];
+            for(var i:int = 0; i < data.legend.length; ++i)
+            {
+               var label:TextField = this.welcomeText(data.legend[i], 962, rowY, 726, 62, 35);
+               label.autoSize = "left";
+               var sampleY:Number = rowY + 23;
+               var faint:Boolean = i >= 2;
+               this.drawLegendSample(sampleY, dashLengths[i], faint ? 9 : 13, 0x21251E, faint ? 0.42 : 0.95);
+               this.drawLegendSample(sampleY, dashLengths[i], faint ? 4 : 7, 0xFFEDBC, faint ? 0.42 : 0.95);
+               rowY += Math.max(50, label.height + 9);
+            }
+         }
+      }
+
+      private function drawLegendSample(yPos:Number, dashLength:Number, weight:Number,
+                                        color:uint, opacity:Number) : void
+      {
+         var graphics:Graphics = this.welcomeContent.graphics;
+         graphics.lineStyle(weight, color, opacity, false, "normal", "none");
+         for(var offset:Number = 0; offset < 94; offset += dashLength + 10)
+         {
+            graphics.moveTo(848 + offset, yPos);
+            graphics.lineTo(848 + Math.min(94, offset + dashLength), yPos);
+         }
       }

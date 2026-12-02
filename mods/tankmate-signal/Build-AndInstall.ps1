@@ -246,6 +246,7 @@ if (-not ('WotmodBuilder' -as [type])) {
 
 $bytecode = [IO.Path]::GetTempFileName()
 $battlePmBytecode = [IO.Path]::GetTempFileName()
+$modUiBytecode = [IO.Path]::GetTempFileName()
 $statusImages = [ordered]@{}
 $textureRoot = 'res/gui/maps/icons/tankmate_signal'
 $buildStaging = "$package.$([guid]::NewGuid().ToString('N')).tmp"
@@ -309,13 +310,16 @@ try {
     $bytecodeLiteral = ConvertTo-PythonPathLiteral $bytecode
     $battlePmSourceLiteral = ConvertTo-PythonPathLiteral (Join-Path $pythonSources 'tankmate_battle_pm.py')
     $battlePmBytecodeLiteral = ConvertTo-PythonPathLiteral $battlePmBytecode
+    $modUiSourceLiteral = ConvertTo-PythonPathLiteral (Join-Path $PSScriptRoot '../../shared/mod-ui/mod_ui.py')
+    $modUiBytecodeLiteral = ConvertTo-PythonPathLiteral $modUiBytecode
     [WotmodBuilder]::Run($pythonDll, @"
 import imp
 import marshal
 
 for source_path, bytecode_path, module in (
         (u$sourceLiteral, u$bytecodeLiteral, '$moduleName.py'),
-        (u$battlePmSourceLiteral, u$battlePmBytecodeLiteral, 'tankmate_battle_pm.py')):
+        (u$battlePmSourceLiteral, u$battlePmBytecodeLiteral, 'tankmate_battle_pm.py'),
+        (u$modUiSourceLiteral, u$modUiBytecodeLiteral, 'tankmate_mod_ui.py')):
     with open(source_path, 'rb') as source:
         code = compile(source.read().replace('\r\n', '\n'), module, 'exec')
     with open(bytecode_path, 'wb') as bytecode:
@@ -334,6 +338,7 @@ for source_path, bytecode_path, module in (
     $assets = [ordered]@{
         "res/scripts/client/gui/mods/$moduleName.pyc" = $bytecode
         "res/scripts/client/gui/mods/tankmate_battle_pm.pyc" = $battlePmBytecode
+        "res/scripts/client/gui/mods/tankmate_mod_ui.pyc" = $modUiBytecode
         "$textureRoot/whisper-labels.json" = $whisperLabelsPath
         "res/gui/flash/tankmateSettings.swf" = (Join-Path $scaleformAssets 'settings-window.swf')
         "res/gui/flash/tankmateWelcome.swf" = (Join-Path $scaleformAssets 'welcome-dialog.swf')
@@ -367,7 +372,7 @@ for source_path, bytecode_path, module in (
             [Text.UTF8Encoding]::new($false))
     }
 } finally {
-    foreach ($temporaryFile in (@($bytecode, $battlePmBytecode, $buildStaging, $installStaging) + @($statusImages.Values))) {
+    foreach ($temporaryFile in (@($bytecode, $battlePmBytecode, $modUiBytecode, $buildStaging, $installStaging) + @($statusImages.Values))) {
         if ($temporaryFile -and (Test-Path -LiteralPath $temporaryFile)) {
             Remove-Item -LiteralPath $temporaryFile
         }

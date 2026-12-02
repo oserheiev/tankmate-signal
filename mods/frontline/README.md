@@ -7,7 +7,15 @@ Frontline draws a nearest-tank boundary on the World of Tanks minimap in standar
 - Any ally passing within the configured distance retires that last-known position. A fresh sighting supplies a new position, and confirmed destruction removes the contact.
 - If an enemy remains alive but all usable positions are gone, the last computed line remains as a faint dashed outline. An enemy that has never been spotted supplies no position. The outline clears when the last enemy is confirmed destroyed.
 
-Hold **Ctrl** to use the cursor and open the **Frontline** controls above the minimap. Choose **50 m**, **100 m**, or **150 m** for the check distance. Larger distances use proximity as an estimate that an ally has checked the old position. Choose **Smooth** to round the line and shading together, or **Angular** for sharp corners. Changes apply immediately and persist in `mods/configs/frontline.json`. The defaults are **50 m** and **Angular**.
+Open **Settings → Mods → Frontline** to choose **50 m**, **100 m**, or **150 m** for the check distance. Choose **Smooth** to round the line and shading together or **Angular** for sharp corners. **Apply** and **OK** save the choices in `mods/configs/frontline.json`. **Cancel** discards pending edits. The defaults are **50 m** and **Angular**.
+
+The classic Garage welcome shows the minimap from a Prokhorovka replay with Frontline active and explains how sightings affect the boundary. **Got it** saves the acknowledgement. **Close** or **Esc** defers the welcome until the next launch. If Tankmate Signal is installed and both welcomes are due, they open one at a time.
+
+From the Garage, select **Settings → Mods → Frontline → Show welcome** to open it again. Closing the welcome returns you to the same Settings tab with your pending edits.
+
+The welcome and Settings labels follow the client language across all 25 supported locales, with English as the fallback.
+
+Frontline and Tankmate Signal bundle the same native Mods UI source under distinct asset names. Update both packages together if you use both mods.
 
 ## Build and install
 
@@ -20,7 +28,7 @@ $gameRoot = 'D:\Games\Wargaming.net\World_of_Tanks_EU'
 
 The installer selects the newest numbered folder under the client's `mods` directory. Add `-PackageOnly` to build `dist/frontline.wotmod` without modifying the client. To uninstall, close the game and remove `frontline.wotmod` from the corresponding numbered folder. Keep the settings file to preserve your selected distance.
 
-The included native minimap movie was built for the EU 2.4.2.0 client. The build compares its source movies against the installed client and reports a mismatch. Frontline and other mods that provide `res/gui/flash/minimap.swf` share that asset path.
+The included native minimap movie was built for the EU 2.4.2.1 client. The build compares its source movies against the installed client and reports a mismatch. Frontline and other mods that provide `res/gui/flash/minimap.swf` share that asset path.
 
 ## Development
 
@@ -36,4 +44,4 @@ If the stock minimap changes, inspect its API and rebuild the movie and its chec
 python -B mods/frontline/tools/build_minimap_ui.py --game-root $gameRoot --ffdec 'C:\Tools\ffdec'
 ```
 
-In the game, confirm the opening line, updates after spotting and losing contact, minimap resizing, the distance selector and persistence, and cleanup when leaving the replay. The Python tests cover the geometry, contact lifecycle, config, and marker filtering.
+In the game, confirm the opening line, updates after spotting and losing contact, minimap resizing, Settings Apply and Cancel, and cleanup when leaving the replay. The Python tests cover the geometry, contact lifecycle, config, and marker filtering.

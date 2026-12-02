@@ -20,7 +20,6 @@ from gui.Scaleform.daapi.view.battle.shared.page import SharedPage
 from gui.Scaleform.genConsts.PLAYERS_PANEL_STATE import PLAYERS_PANEL_STATE
 from gui.Scaleform.Waiting import Waiting
 from gui.shared.personality import ServicesLocator
-from gui.shared.utils import flashObject2Dict
 from gui.shared.utils.key_mapping import getBigworldKey
 from gui import SystemMessages
 from helpers import dependency, getClientLanguage
@@ -89,18 +88,9 @@ _whisper_hotkey_down = False
 _MODS_SETTINGS_LINK = 'tankmate.signal'
 _SETTINGS_UI = 'tankmateSettings.swf'
 _dev_mode = False
-_view_settings_class = None
-_view_settings_original = None
-_view_settings_hook = None
-_settings_window_class = None
-_settings_hooks = {}
-_settings_panel = None
 _settings_open = False
-_WELCOME_ALIAS = 'tankmateWelcome'
 _welcome_read = False
-_welcome_shown = False
-_welcome_factory = None
-_welcome_view = None
+_ui = None
 _uninstall_battle_pm = None
 
 
@@ -412,89 +402,13 @@ def _welcome_payload():
     strings = _welcome_strings()
     whisper = _whisper_strings()
     message_key = 'message' if _whisper_hotkey_label else 'message_mouse'
-    return {'intro': strings['intro'], 'headings': strings['headings'],
+    return {'title': 'Tankmate Signal', 'intro': strings['intro'], 'headings': strings['headings'],
             'alerts': strings['alerts'], 'message': strings[message_key].format(
                 button=whisper['ready'], hotkey=_whisper_hotkey_label),
             'battle': strings['battle'], 'settings': strings['settings'].format(mods=whisper['settings_mods']),
             'gotIt': strings['got_it'],
             'shortcut': _whisper_hotkey_label, 'statusImage': _status_texture(True),
             'buttonImage': _whisper_texture('ready')}
-
-
-def _register_welcome():
-    global _welcome_factory
-    if _welcome_factory is not None:
-        return
-    from frameworks.wulf import WindowLayer
-    from gui.Scaleform.framework import GroupedViewSettings, ScopeTemplates
-    from gui.Scaleform.daapi.view.dialogs.SimpleDialog import SimpleDialog
-    from skeletons.gui.impl import IGuiLoader
-
-    class WelcomeDialog(SimpleDialog):
-        def __init__(self, **kwargs):
-            buttons = [{'id': 'submit', 'label': _welcome_strings()['got_it'], 'focused': True}]
-            SimpleDialog.__init__(self, '', 'Tankmate Signal', buttons, lambda unused: None,
-                                  ScopeTemplates.DEFAULT_SCOPE, 0, **kwargs)
-
-        def _populate(self):
-            global _welcome_view
-            SimpleDialog._populate(self)
-            _welcome_view = self
-            _hide_popups()
-            self.flashObject.as_setTankmateWelcome(_welcome_payload())
-            _log('welcome opened')
-
-        def onButtonClick(self, button_id):
-            if button_id == 'submit' and _acknowledge_welcome():
-                self.destroy()
-
-        def _dispose(self):
-            global _welcome_view
-            if _welcome_view is self:
-                _welcome_view = None
-            SimpleDialog._dispose(self)
-
-    factory = dependency.instance(IGuiLoader).entitiesFactory
-    factory.addSettings(GroupedViewSettings(
-        _WELCOME_ALIAS, WelcomeDialog, 'tankmateWelcome.swf', WindowLayer.TOP_WINDOW,
-        '', None, ScopeTemplates.DYNAMIC_SCOPE, isModal=True, canDrag=False))
-    _welcome_factory = factory
-
-
-def _open_welcome():
-    try:
-        import Windowing
-        from frameworks.wulf import WindowLayer
-        from gui.Scaleform.daapi.settings.views import VIEW_ALIAS
-        from gui.Scaleform.framework.managers.loaders import SFViewLoadParams
-    except ImportError:
-        return False
-    app = ServicesLocator.appLoader.getApp(APP_NAME_SPACE.SF_LOBBY)
-    if app is None or app.isModalViewShown():
-        return False
-    view = app.containerManager.getView(WindowLayer.SUB_VIEW)
-    if (not Windowing.isWindowAccessible() or view is None or
-            view.alias not in (VIEW_ALIAS.LOBBY_HANGAR, VIEW_ALIAS.LEGACY_LOBBY_HANGAR)):
-        return False
-    _register_welcome()
-    app.loadView(SFViewLoadParams(_WELCOME_ALIAS))
-    return True
-
-
-def _maybe_show_welcome(scene):
-    global _welcome_shown
-    if not _welcome_read and not _welcome_shown and not _settings_open and scene == 'hangar':
-        if _open_welcome():
-            _welcome_shown = True
-
-
-def _unregister_welcome():
-    global _welcome_factory
-    if _welcome_view is not None:
-        _welcome_view.destroy()
-    if _welcome_factory is not None:
-        _welcome_factory.removeSettings(_WELCOME_ALIAS)
-        _welcome_factory = None
 
 
 def _on_settings_opened():
@@ -510,98 +424,32 @@ def _on_settings_closed():
     _settings_open = False
 
 
-def _install_settings_hooks(window_class, view_settings_class):
-    global _settings_window_class, _view_settings_class, _view_settings_original, _view_settings_hook
-    if _settings_window_class is not None:
-        return
-    originals = dict((name, getattr(window_class, name)) for name in (
-        '_populate', '_dispose', '_SettingsWindow__apply', 'onSettingsChange'))
-    original_view_settings = view_settings_class.getDAAPIObject
-
-    def view_settings(settings):
-        result = original_view_settings(settings)
-        if settings.alias == 'settingsWindow':
-            result = dict(result)
-            result['url'] = _SETTINGS_UI
-        return result
-
-    def populate(window, *args, **kwargs):
-        global _settings_panel
-        result = originals['_populate'](window, *args, **kwargs)
-        _on_settings_opened()
-        _settings_panel = ModsSettings(window)
-        _settings_panel.sync_ui()
-        _log('Mods / Tankmate Signal settings ready')
-        return result
-
-    def dispose(window, *args, **kwargs):
-        global _settings_panel
-        if _settings_panel is not None and _settings_panel.window is window:
-            _settings_panel.close()
-            _settings_panel = None
-            _on_settings_closed()
-        return originals['_dispose'](window, *args, **kwargs)
-
-    def apply(window, settings, *args, **kwargs):
-        if _settings_panel is not None and _settings_panel.window is window:
-            # Flash confirms its stock changes after this callback even if a
-            # mod save fails. Never prevent the native settings from applying.
-            _settings_panel.apply()
-        return originals['_SettingsWindow__apply'](window, settings, *args, **kwargs)
-
-    def preview(window, setting_name, value):
-        if setting_name == _MODS_SETTINGS_LINK:
-            if _settings_panel is not None and _settings_panel.window is window:
-                _settings_panel.on_change(flashObject2Dict(value))
-            return
-        return originals['onSettingsChange'](window, setting_name, value)
-
-    for name, hook in (('_populate', populate), ('_dispose', dispose),
-                       ('_SettingsWindow__apply', apply), ('onSettingsChange', preview)):
-        _settings_hooks[name] = (originals[name], hook)
-        setattr(window_class, name, hook)
-    _view_settings_class = view_settings_class
-    _view_settings_original, _view_settings_hook = original_view_settings, view_settings
-    view_settings_class.getDAAPIObject = view_settings
-    _settings_window_class = window_class
+def _make_settings_panel(window):
+    _on_settings_opened()
+    can_reopen = getattr(_ui.welcomes, 'can_reopen', None) if _ui is not None else None
+    return ModsSettings(window, can_reopen is not None and can_reopen())
 
 
-def _register_settings():
-    if _settings_window_class is not None:
+def _register_ui():
+    global _ui
+    if _ui is not None:
         return
     try:
-        from gui.Scaleform.daapi.view.common.settings.SettingsWindow import SettingsWindow
-        from gui.Scaleform.framework import GroupedViewSettings
-        _install_settings_hooks(SettingsWindow, GroupedViewSettings)
-        _log('native Mods tab registered')
+        from gui.mods.tankmate_mod_ui import owner
+        _ui = owner()
+        _ui.settings.register(_MODS_SETTINGS_LINK, _SETTINGS_UI, _make_settings_panel)
+        _ui.welcomes.register('tankmate', 20, 'tankmateWelcome.swf', lambda: _welcome_read,
+                              _acknowledge_welcome, _welcome_payload)
     except (ImportError, AttributeError):
-        _log('built-in settings integration unavailable; using JSON configuration')
-
-
-def _unregister_settings():
-    global _settings_window_class, _settings_panel, _view_settings_class
-    global _view_settings_original, _view_settings_hook
-    if _settings_panel is not None:
-        _settings_panel.close()
-        _settings_panel = None
-    if _settings_window_class is not None:
-        for name, (original, hook) in _settings_hooks.items():
-            current = getattr(_settings_window_class, name)
-            if getattr(current, 'im_func', current) is hook:
-                setattr(_settings_window_class, name, original)
-    if _view_settings_class is not None:
-        current = _view_settings_class.getDAAPIObject
-        if getattr(current, 'im_func', current) is _view_settings_hook:
-            _view_settings_class.getDAAPIObject = _view_settings_original
-    _view_settings_class = _view_settings_original = _view_settings_hook = None
-    _settings_hooks.clear()
-    _settings_window_class = None
-    _on_settings_closed()
+        _log('native Mods UI unavailable; using JSON configuration')
 
 
 class ModsSettings(object):
-    def __init__(self, window):
+    welcome_key = 'tankmate'
+
+    def __init__(self, window, welcome_available=False):
         self.window = window
+        self.welcome_available = welcome_available
         self.shortcut = self.saved_shortcut = _whisper_hotkey_label
         self.dev_mode = self.saved_dev_mode = _dev_mode
         self.capturing = False
@@ -647,6 +495,7 @@ class ModsSettings(object):
 
     def close(self):
         self.capturing = False
+        _on_settings_closed()
 
     def sync_ui(self):
         strings = _whisper_strings()
@@ -656,6 +505,7 @@ class ModsSettings(object):
         self.window.flashObject.as_setTankmateSettings({
             'hotkeyLabel': strings['settings_hotkey'], 'shortcutLabel': caption,
             'modsLabel': strings['settings_mods'],
+            'welcomeLabel': strings['settings_show_welcome'] if self.welcome_available else '',
             'devLabel': strings['settings_dev_mode'], 'devDescription': strings['settings_dev_description'],
             'dev_mode': self.dev_mode, 'capturing': self.capturing, 'dirty': self.dirty})
 
@@ -986,7 +836,7 @@ def _on_membership_changed(action, user, *unused):
 
 
 def _subscribe_to_user_events(*unused):
-    _register_settings()
+    _register_ui()
     events = g_messengerEvents.users
     events.onUsersListReceived += _on_roster_loaded
     events.onUserStatusUpdated += _on_status_updated
@@ -1150,8 +1000,8 @@ def _tick():
             for popup in _visible_popups:
                 popup.pause(now)
             return
-        _maybe_show_welcome(scene)
-        if _welcome_view is not None:
+        if _ui is not None and _ui.welcomes.displayed():
+            _hide_popups()
             return
         for popup in _visible_popups[:]:
             popup.resume(now)
@@ -1235,12 +1085,15 @@ def init():
 
 
 def fini():
+    global _ui
     global _battle_page_ref, _callback, _scene, _pressed_whisper, _test_friend_lookup, _uninstall_battle_pm
     if _uninstall_battle_pm is not None:
         _uninstall_battle_pm()
         _uninstall_battle_pm = None
-    _unregister_welcome()
-    _unregister_settings()
+    if _ui is not None:
+        _ui.welcomes.unregister('tankmate')
+        _ui.settings.unregister(_MODS_SETTINGS_LINK)
+        _ui = None
     if _test_friend_lookup is not None:
         _test_friend_lookup.processor.removeHandler(_test_friend_lookup)
         _test_friend_lookup.processor.fini()

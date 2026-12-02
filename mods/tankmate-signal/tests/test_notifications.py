@@ -94,7 +94,7 @@ class LifecycleTests(unittest.TestCase):
                 with patch("builtins.open", side_effect=FileNotFoundError):
                     mod.init()
 
-                self.assertIsNone(mod._settings_panel)
+                self.assertIsNone(mod._ui)
                 self.assertEqual(mod._whisper_hotkey, (mod.Keys.KEY_T, {"CTRL"}))
                 self.assertIs(mod.game.handleKeyEvent, mod._handle_key_event)
                 window.callback.assert_called_once_with(0.5, mod._tick)
@@ -370,7 +370,8 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(set(catalog), set(languages))
         required = {"ready", "sent", "retry", "pending", "unavailable", "message", "message_hangar",
                     "settings_hotkey", "settings_disabled", "settings_invalid", "settings_save_error",
-                    "settings_dev_mode", "settings_dev_description", "settings_mods", "sample_notification"}
+                    "settings_dev_mode", "settings_dev_description", "settings_mods", "settings_show_welcome",
+                    "sample_notification"}
         for language, strings in catalog.items():
             with self.subTest(language=language):
                 self.assertTrue(required.issubset(strings))

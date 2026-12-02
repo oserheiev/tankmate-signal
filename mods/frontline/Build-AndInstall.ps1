@@ -80,8 +80,14 @@ $staged = "$package.$([guid]::NewGuid().ToString('N')).tmp"
 $installStaging = $null
 try {
     $assets = [ordered]@{}
-    $compilation = foreach ($module in @('mod_frontline', 'frontline_client', 'frontline_model', 'frontline_style')) {
-        $source = ConvertTo-PythonPathLiteral (Join-Path $PSScriptRoot "src/python/$module.py")
+    $compilation = foreach ($module in @('mod_frontline', 'frontline_client', 'frontline_model',
+            'frontline_style', 'frontline_settings', 'frontline_welcome', 'frontline_labels', 'frontline_mod_ui')) {
+        $sourcePath = if ($module -eq 'frontline_mod_ui') {
+            Join-Path $PSScriptRoot '../../shared/mod-ui/mod_ui.py'
+        } else {
+            Join-Path $PSScriptRoot "src/python/$module.py"
+        }
+        $source = ConvertTo-PythonPathLiteral $sourcePath
         $bytecode = Join-Path $working "$module.pyc"
         $target = ConvertTo-PythonPathLiteral $bytecode
         $assets["res/scripts/client/gui/mods/$module.pyc"] = $bytecode
@@ -101,6 +107,11 @@ $($compilation -join [Environment]::NewLine)
         marshal.dump(code, bytecode)
 "@)
     $assets['res/gui/flash/minimap.swf'] = $asset
+    $sharedAssets = Join-Path $PSScriptRoot '../tankmate-signal/assets/scaleform'
+    $assets['res/gui/flash/frontlineSettings.swf'] = Join-Path $sharedAssets 'settings-window.swf'
+    $assets['res/gui/flash/frontlineWelcome.swf'] = Join-Path $sharedAssets 'welcome-dialog.swf'
+    $assets['res/gui/maps/icons/frontline/frontline-labels.json'] = Join-Path $PSScriptRoot 'src/translations/frontline-labels.json'
+    $assets['res/gui/maps/icons/frontline/prokhorovka-battle.png'] = Join-Path $PSScriptRoot 'assets/welcome/prokhorovka-battle.png'
     $manifest = @"
 <root>
     <id>local.frontline</id>

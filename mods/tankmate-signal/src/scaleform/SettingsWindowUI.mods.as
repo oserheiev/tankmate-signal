@@ -1,9 +1,20 @@
       // These members extend the client's SettingsWindowUI, preserving its art
       // and all stock tab handlers. The build tool injects them into that class.
       private var tankmatePane:Sprite;
+      private var tankmateContent:Sprite;
+      private var frontlineContent:Sprite;
+      private var frontlineState:Object;
+      private var frontlineDistance:DropdownMenu;
+      private var frontlineStyle:DropdownMenu;
+      private var frontlineDistanceLabel:TextField;
+      private var frontlineStyleLabel:TextField;
+      private var frontlineError:TextField;
+      private var frontlineWelcome:SoundButtonEx;
+      private var innerKeys:Array = [];
       private var tankmateInnerTabs:ButtonBarEx;
       private var tankmateKey:KeyInput;
       private var tankmateDeveloper:CheckBox;
+      private var tankmateWelcome:SoundButtonEx;
       private var tankmateFieldSet:FieldSet;
       private var tankmateLabel:TextField;
       private var tankmateDescription:TextField;
@@ -15,6 +26,7 @@
       private var tankmateHooksReady:Boolean = false;
       private var tankmateDirty:Boolean = false;
       private static const TANKMATE_LINK:String = "tankmate.signal";
+      private static const FRONTLINE_LINK:String = "frontline.settings";
       // ViewStack is a small timeline placeholder, not the content rectangle.
       // These are the stock Settings tab dimensions in the bundled movie.
       private static const TANKMATE_CONTENT_WIDTH:Number = 802;
@@ -47,11 +59,31 @@
 
       public function as_setTankmateSettings(data:Object) : void
       {
+         var newPanel:Boolean = this.tankmateState == null;
          this.tankmateState = data;
          this.installTankmateTab();
          this.tankmateDirty = Boolean(data.dirty);
          this.tankmateCapture = Boolean(data.capturing);
          this.syncTankmateControls();
+         if(newPanel && this.tankmatePane != null)
+         {
+            this.refreshInnerTabs();
+         }
+      }
+
+      public function as_setFrontlineSettings(data:Object) : void
+      {
+         var newPanel:Boolean = this.frontlineState == null;
+         this.frontlineState = data;
+         this.installTankmateTab();
+         if(this.frontlineContent != null)
+         {
+            this.syncFrontlineControls();
+            if(newPanel)
+            {
+               this.refreshInnerTabs();
+            }
+         }
       }
 
       private function makeTankmateComponent(name:String) : Object
@@ -94,10 +126,7 @@
          this.tankmatePane.addChild(this.tankmateFieldSet);
 
          this.tankmateInnerTabs = this.makeTankmateComponent("ButtonBarEx") as ButtonBarEx;
-         var providerClass:Class = getDefinitionByName("scaleform.clik.data.DataProvider") as Class;
          this.tankmateInnerTabs.itemRendererName = "SmallTabButton";
-         this.tankmateInnerTabs.dataProvider = new providerClass([{label:"Tankmate Signal"}]);
-         this.tankmateInnerTabs.selectedIndex = 0;
          this.tankmateInnerTabs.autoSize = "right";
          this.tankmateInnerTabs.paddingHorizontal = 15;
          this.tankmateInnerTabs.x = 2;
@@ -105,18 +134,21 @@
          this.tankmateInnerTabs.width = TANKMATE_CONTENT_WIDTH - 4;
          this.tankmateInnerTabs.height = 28;
          this.tankmatePane.addChild(this.tankmateInnerTabs);
+         this.tankmateInnerTabs.addEventListener(IndexEvent.INDEX_CHANGE, this.onInnerTab, false, 0, true);
+         this.tankmateContent = new Sprite();
+         this.tankmatePane.addChild(this.tankmateContent);
 
          this.tankmateLabel = this.makeTankmateText();
          this.tankmateLabel.x = 24;
          this.tankmateLabel.y = 65;
          this.tankmateLabel.width = 350;
          this.tankmateLabel.height = 28;
-         this.tankmatePane.addChild(this.tankmateLabel);
+         this.tankmateContent.addChild(this.tankmateLabel);
 
          this.tankmateKey = this.makeTankmateComponent("KeyInputUI") as KeyInput;
          this.tankmateKey.x = 414;
          this.tankmateKey.y = 62;
-         this.tankmatePane.addChild(this.tankmateKey);
+         this.tankmateContent.addChild(this.tankmateKey);
          this.tankmateKey.addEventListener(Event.SELECT, this.onTankmateCapture, false, 0, true);
          this.tankmateKey.validateNow();
          this.tankmateKey.keys = [];
@@ -125,7 +157,7 @@
          this.tankmateDeveloper.x = 24;
          this.tankmateDeveloper.y = 112;
          this.tankmateDeveloper.width = 550;
-         this.tankmatePane.addChild(this.tankmateDeveloper);
+         this.tankmateContent.addChild(this.tankmateDeveloper);
          this.tankmateDeveloper.addEventListener(Event.SELECT, this.onTankmateDeveloper, false, 0, true);
 
          this.tankmateDescription = this.makeTankmateText();
@@ -135,13 +167,158 @@
          this.tankmateDescription.height = 60;
          this.tankmateDescription.multiline = true;
          this.tankmateDescription.wordWrap = true;
-         this.tankmatePane.addChild(this.tankmateDescription);
+         this.tankmateContent.addChild(this.tankmateDescription);
          var underline:Object = this.makeTankmateComponent("KeyItemUnderlineUI");
          underline.x = 24;
          underline.y = 96;
          underline.width = TANKMATE_CONTENT_WIDTH - 48;
-         this.tankmatePane.addChild(underline);
+         this.tankmateContent.addChild(underline);
+         this.tankmateWelcome = this.makeWelcomeButton(this.tankmateContent, TANKMATE_LINK);
+         this.buildFrontlinePane();
+         this.refreshInnerTabs();
          this.syncTankmateControls();
+      }
+
+      private function buildFrontlinePane() : void
+      {
+         this.frontlineContent = new Sprite();
+         this.tankmatePane.addChild(this.frontlineContent);
+         this.frontlineDistanceLabel = this.frontlineLabel(65);
+         this.frontlineStyleLabel = this.frontlineLabel(113);
+         this.frontlineDistance = this.frontlineMenu(62, 3);
+         this.frontlineStyle = this.frontlineMenu(110, 2);
+         this.frontlineError = this.frontlineLabel(160);
+         this.frontlineError.visible = false;
+         this.frontlineWelcome = this.makeWelcomeButton(this.frontlineContent, FRONTLINE_LINK);
+         this.syncFrontlineControls();
+      }
+
+      private function makeWelcomeButton(parent:Sprite, link:String) : SoundButtonEx
+      {
+         var button:SoundButtonEx = this.makeTankmateComponent(Linkages.BUTTON_BLACK) as SoundButtonEx;
+         button.x = 24;
+         button.y = 218;
+         button.setSize(230, 28);
+         button.data = link;
+         button.visible = false;
+         parent.addChild(button);
+         button.addEventListener(ButtonEvent.CLICK, this.onWelcomeClick, false, 0, true);
+         return button;
+      }
+
+      private function setWelcomeLabel(button:SoundButtonEx, label:String) : void
+      {
+         button.visible = label != null && label.length > 0;
+         if(button.visible)
+         {
+            button.label = label;
+         }
+      }
+
+      private function onWelcomeClick(event:ButtonEvent) : void
+      {
+         var button:SoundButtonEx = event.currentTarget as SoundButtonEx;
+         onSettingsChangeS(String(button.data), {action:"show_welcome"});
+      }
+
+      private function syncFrontlineControls() : void
+      {
+         var data:Object = this.frontlineState;
+         if(data == null)
+         {
+            return;
+         }
+         this.tankmateSync = true;
+         this.frontlineDistanceLabel.text = data.checkDistanceLabel;
+         this.frontlineStyleLabel.text = data.lineStyleLabel;
+         this.frontlineError.text = data.saveErrorLabel;
+         this.frontlineError.visible = Boolean(data.error);
+         this.setWelcomeLabel(this.frontlineWelcome, data.welcomeLabel);
+         if(this.frontlineDistance.dataProvider.length == 0)
+         {
+            this.frontlineDistance.dataProvider = this.frontlineChoices(data.distanceLabels);
+            this.frontlineStyle.dataProvider = this.frontlineChoices(data.styleLabels);
+         }
+         this.frontlineDistance.selectedIndex = int(data.distance);
+         this.frontlineStyle.selectedIndex = int(data.style);
+         this.tankmateSync = false;
+      }
+
+      private function frontlineChoices(labels:Array) : DataProvider
+      {
+         var rows:Array = [];
+         for each(var label:String in labels)
+         {
+            rows.push({label:label});
+         }
+         return new DataProvider(rows);
+      }
+
+      private function frontlineLabel(top:Number) : TextField
+      {
+         var label:TextField = this.makeTankmateText();
+         label.x = 24;
+         label.y = top;
+         label.width = 350;
+         label.height = 28;
+         this.frontlineContent.addChild(label);
+         return label;
+      }
+
+      private function frontlineMenu(top:Number, rowCount:int) : DropdownMenu
+      {
+         var dropdown:DropdownMenu = this.makeTankmateComponent("DropdownMenuUI") as DropdownMenu;
+         dropdown.dropdown = "DropdownMenu_ScrollingList";
+         dropdown.itemRenderer = "DropDownListItemRendererSound";
+         dropdown.x = 414;
+         dropdown.y = top;
+         dropdown.width = 156;
+         dropdown.rowCount = rowCount;
+         dropdown.dataProvider = new DataProvider([]);
+         this.frontlineContent.addChild(dropdown);
+         dropdown.addEventListener(ListEvent.INDEX_CHANGE, this.onFrontlineChoice, false, 0, true);
+         return dropdown;
+      }
+
+      private function onFrontlineChoice(event:ListEvent) : void
+      {
+         if(!this.tankmateSync && this.frontlineState != null && event.index >= 0)
+         {
+            onSettingsChangeS(FRONTLINE_LINK, {
+               action:event.currentTarget == this.frontlineDistance ? "distance" : "style", index:event.index});
+         }
+      }
+
+      private function refreshInnerTabs() : void
+      {
+         var selected:String = this.innerKeys[this.tankmateInnerTabs.selectedIndex];
+         var rows:Array = [];
+         this.innerKeys = [];
+         if(this.tankmateState != null)
+         {
+            this.innerKeys.push("tankmate");
+            rows.push({label:"Tankmate Signal"});
+         }
+         if(this.frontlineState != null)
+         {
+            this.innerKeys.push("frontline");
+            rows.push({label:"Frontline"});
+         }
+         this.tankmateInnerTabs.dataProvider = new DataProvider(rows);
+         this.tankmateInnerTabs.selectedIndex = Math.max(0, this.innerKeys.indexOf(selected));
+         this.onInnerTab(null);
+      }
+
+      private function onInnerTab(event:Event) : void
+      {
+         var selected:String = this.innerKeys[this.tankmateInnerTabs.selectedIndex];
+         this.tankmateContent.visible = selected == "tankmate";
+         this.frontlineContent.visible = selected == "frontline";
+         if(!this.tankmateContent.visible && this.tankmateCapture)
+         {
+            this.tankmateCapture = false;
+            onSettingsChangeS(TANKMATE_LINK, {action:"cancel_capture"});
+         }
       }
 
       private function tankmateTabIndex() : int
@@ -162,11 +339,11 @@
 
       private function installTankmateTab() : void
       {
-         if(tabs.dataProvider == null)
+         if(tabs.dataProvider == null || (this.tankmateState == null && this.frontlineState == null))
          {
             return;
          }
-         var label:String = this.tankmateState == null ? "Mods" : this.tankmateState.modsLabel;
+         var label:String = this.tankmateState != null ? this.tankmateState.modsLabel : this.frontlineState.modsLabel;
          var index:int = this.tankmateTabIndex();
          if(index == -1)
          {
@@ -225,6 +402,7 @@
          this.tankmateDeveloper.label = this.tankmateState.devLabel;
          this.tankmateDeveloper.selected = Boolean(this.tankmateState.dev_mode);
          this.tankmateDescription.text = this.tankmateState.devDescription;
+         this.setWelcomeLabel(this.tankmateWelcome, this.tankmateState.welcomeLabel);
          this.tankmateKey.selected = this.tankmateCapture;
          this.tankmateKey.label = this.tankmateState.shortcutLabel;
          this.tankmateKey.validateNow();
@@ -252,7 +430,7 @@
 
       private function onTankmateInput(event:Event) : void
       {
-         if(this.tankmateActive && this.tankmateCapture)
+         if(this.tankmateActive && this.tankmateContent != null && this.tankmateContent.visible && this.tankmateCapture)
          {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -271,7 +449,7 @@
          {
             view.visible = false;
          }
-         if(this.tankmateDirty)
+         if(this.tankmateDirty || (this.frontlineState != null && Boolean(this.frontlineState.dirty)))
          {
             applyBtn.enabled = true;
          }
@@ -297,6 +475,15 @@
             this.tankmateDeveloper.removeEventListener(Event.SELECT, this.onTankmateDeveloper);
             this.tankmateKey.dispose();
             this.tankmateDeveloper.dispose();
+            this.tankmateWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
+            this.frontlineWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
+            this.tankmateWelcome.dispose();
+            this.frontlineWelcome.dispose();
+            this.frontlineDistance.removeEventListener(ListEvent.INDEX_CHANGE, this.onFrontlineChoice);
+            this.frontlineStyle.removeEventListener(ListEvent.INDEX_CHANGE, this.onFrontlineChoice);
+            this.frontlineDistance.dispose();
+            this.frontlineStyle.dispose();
+            this.tankmateInnerTabs.removeEventListener(IndexEvent.INDEX_CHANGE, this.onInnerTab);
             this.tankmateInnerTabs.dispose();
             this.tankmateFieldSet.dispose();
             removeChild(this.tankmatePane);

@@ -13,12 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPILER = ROOT.parent / 'tankmate-signal' / 'tools' / 'CompileScaleformUi.java'
 SOURCE = ROOT / 'src' / 'scaleform' / 'MinimapUI.mods.as'
 OUTPUT = ROOT / 'assets' / 'scaleform' / 'minimap.swf'
-IMPORTS = (
-    'flash.display.Graphics', 'flash.display.Shape', 'flash.display.Sprite',
-    'flash.text.TextField', 'flash.text.TextFormat',
-    'net.wg.gui.components.controls.DropdownMenu',
-    'scaleform.clik.data.DataProvider', 'scaleform.clik.events.ListEvent',
-)
+IMPORTS = ('flash.display.Graphics', 'flash.display.Shape')
 
 
 def extract_movies(game_root, work):

@@ -14,7 +14,8 @@
     "settings_dev_mode": "Vývojářský režim",
     "settings_dev_description": "Povolí testovací upozornění: Ctrl+F9 pro přihlášení, Ctrl+F10 pro odhlášení.",
     "settings_mods": "Modifikace",
-    "sample_notification": "Testovací upozornění"
+    "sample_notification": "Testovací upozornění",
+    "settings_show_welcome": "Zobrazit úvod"
   },
   "da": {
     "ready": "Skriv",
@@ -31,7 +32,8 @@
     "settings_dev_mode": "Udviklertilstand",
     "settings_dev_description": "Aktiverer testbeskeder: Ctrl+F9 for online, Ctrl+F10 for offline.",
     "settings_mods": "Mods",
-    "sample_notification": "Testbesked"
+    "sample_notification": "Testbesked",
+    "settings_show_welcome": "Vis velkomst"
   },
   "de": {
     "ready": "Nachricht",
@@ -48,7 +50,8 @@
     "settings_dev_mode": "Entwicklermodus",
     "settings_dev_description": "Aktiviert Testmeldungen: Strg+F9 für online, Strg+F10 für offline.",
     "settings_mods": "Mods",
-    "sample_notification": "Testmeldung"
+    "sample_notification": "Testmeldung",
+    "settings_show_welcome": "Willkommen anzeigen"
   },
   "en": {
     "ready": "Whisper",
@@ -65,7 +68,8 @@
     "settings_dev_mode": "Dev mode",
     "settings_dev_description": "Enables test notifications: Ctrl+F9 for online, Ctrl+F10 for offline.",
     "settings_mods": "Mods",
-    "sample_notification": "Test notification"
+    "sample_notification": "Test notification",
+    "settings_show_welcome": "Show welcome"
   },
   "es": {
     "ready": "Mensaje",
@@ -82,7 +86,8 @@
     "settings_dev_mode": "Modo de desarrollo",
     "settings_dev_description": "Activa avisos de prueba: Ctrl+F9 para conectado, Ctrl+F10 para desconectado.",
     "settings_mods": "Mods",
-    "sample_notification": "Aviso de prueba"
+    "sample_notification": "Aviso de prueba",
+    "settings_show_welcome": "Ver bienvenida"
   },
   "et": {
     "ready": "Kirjuta",
@@ -99,7 +104,8 @@
     "settings_dev_mode": "Arendajarežiim",
     "settings_dev_description": "Lubab testteavitused: Ctrl+F9 võrgus, Ctrl+F10 võrgust väljas.",
     "settings_mods": "Modid",
-    "sample_notification": "Testteavitus"
+    "sample_notification": "Testteavitus",
+    "settings_show_welcome": "Kuva tervitus"
   },
   "fi": {
     "ready": "Viesti",
@@ -116,7 +122,8 @@
     "settings_dev_mode": "Kehittäjätila",
     "settings_dev_description": "Ottaa testi-ilmoitukset käyttöön: Ctrl+F9 paikalla, Ctrl+F10 poissa.",
     "settings_mods": "Modit",
-    "sample_notification": "Testi-ilmoitus"
+    "sample_notification": "Testi-ilmoitus",
+    "settings_show_welcome": "Näytä tervetuloikkuna"
   },
   "fr": {
     "ready": "Message",
@@ -133,7 +140,8 @@
     "settings_dev_mode": "Mode développeur",
     "settings_dev_description": "Active les notifications de test : Ctrl+F9 pour en ligne, Ctrl+F10 pour hors ligne.",
     "settings_mods": "Mods",
-    "sample_notification": "Notification de test"
+    "sample_notification": "Notification de test",
+    "settings_show_welcome": "Afficher la bienvenue"
   },
   "hu": {
     "ready": "Üzenet",
@@ -150,7 +158,8 @@
     "settings_dev_mode": "Fejlesztői mód",
     "settings_dev_description": "Tesztértesítések engedélyezése: Ctrl+F9 online, Ctrl+F10 offline állapot.",
     "settings_mods": "Modok",
-    "sample_notification": "Tesztértesítés"
+    "sample_notification": "Tesztértesítés",
+    "settings_show_welcome": "Üdvözlőablak megnyitása"
   },
   "it": {
     "ready": "Messaggio",
@@ -167,7 +176,8 @@
     "settings_dev_mode": "Modalità sviluppatore",
     "settings_dev_description": "Abilita le notifiche di prova: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Mod",
-    "sample_notification": "Notifica di prova"
+    "sample_notification": "Notifica di prova",
+    "settings_show_welcome": "Mostra il benvenuto"
   },
   "ja": {
     "ready": "メッセージ",
@@ -184,7 +194,8 @@
     "settings_dev_mode": "開発者モード",
     "settings_dev_description": "テスト通知を有効化：Ctrl+F9はオンライン、Ctrl+F10はオフライン。",
     "settings_mods": "MOD",
-    "sample_notification": "テスト通知"
+    "sample_notification": "テスト通知",
+    "settings_show_welcome": "ウェルカム画面を表示"
   },
   "ko": {
     "ready": "귓속말",
@@ -201,7 +212,8 @@
     "settings_dev_mode": "개발자 모드",
     "settings_dev_description": "테스트 알림 활성화: Ctrl+F9는 온라인, Ctrl+F10은 오프라인입니다.",
     "settings_mods": "모드",
-    "sample_notification": "테스트 알림"
+    "sample_notification": "테스트 알림",
+    "settings_show_welcome": "환영 화면 보기"
   },
   "lt": {
     "ready": "Rašyti",
@@ -218,7 +230,8 @@
     "settings_dev_mode": "Kūrėjo režimas",
     "settings_dev_description": "Įjungia bandomuosius pranešimus: Ctrl+F9 prisijungus, Ctrl+F10 atsijungus.",
     "settings_mods": "Modifikacijos",
-    "sample_notification": "Bandomasis pranešimas"
+    "sample_notification": "Bandomasis pranešimas",
+    "settings_show_welcome": "Rodyti pasveikinimą"
   },
   "nl": {
     "ready": "Bericht",
@@ -235,7 +248,8 @@
     "settings_dev_mode": "Ontwikkelaarsmodus",
     "settings_dev_description": "Schakelt testmeldingen in: Ctrl+F9 voor online, Ctrl+F10 voor offline.",
     "settings_mods": "Mods",
-    "sample_notification": "Testmelding"
+    "sample_notification": "Testmelding",
+    "settings_show_welcome": "Welkomstvenster tonen"
   },
   "pl": {
     "ready": "Napisz",
@@ -252,7 +266,8 @@
     "settings_dev_mode": "Tryb deweloperski",
     "settings_dev_description": "Włącza powiadomienia testowe: Ctrl+F9 — online, Ctrl+F10 — offline.",
     "settings_mods": "Mody",
-    "sample_notification": "Powiadomienie testowe"
+    "sample_notification": "Powiadomienie testowe",
+    "settings_show_welcome": "Pokaż okno powitalne"
   },
   "pt": {
     "ready": "Mensagem",
@@ -269,7 +284,8 @@
     "settings_dev_mode": "Modo de programador",
     "settings_dev_description": "Ativa notificações de teste: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Mods",
-    "sample_notification": "Notificação de teste"
+    "sample_notification": "Notificação de teste",
+    "settings_show_welcome": "Ver boas-vindas"
   },
   "ro": {
     "ready": "Mesaj",
@@ -286,7 +302,8 @@
     "settings_dev_mode": "Mod dezvoltator",
     "settings_dev_description": "Activează notificările de test: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Moduri",
-    "sample_notification": "Notificare de test"
+    "sample_notification": "Notificare de test",
+    "settings_show_welcome": "Arată bunul venit"
   },
   "ru": {
     "ready": "Написать",
@@ -303,7 +320,8 @@
     "settings_dev_mode": "Режим разработчика",
     "settings_dev_description": "Включает тестовые уведомления: Ctrl+F9 — в сети, Ctrl+F10 — не в сети.",
     "settings_mods": "Моды",
-    "sample_notification": "Тестовое уведомление"
+    "sample_notification": "Тестовое уведомление",
+    "settings_show_welcome": "Показать приветствие"
   },
   "sv": {
     "ready": "Meddelande",
@@ -320,7 +338,8 @@
     "settings_dev_mode": "Utvecklarläge",
     "settings_dev_description": "Aktiverar testaviseringar: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Moddar",
-    "sample_notification": "Testavisering"
+    "sample_notification": "Testavisering",
+    "settings_show_welcome": "Visa välkomstfönstret"
   },
   "th": {
     "ready": "ส่งข้อความ",
@@ -337,7 +356,8 @@
     "settings_dev_mode": "โหมดนักพัฒนา",
     "settings_dev_description": "เปิดการแจ้งเตือนทดสอบ: Ctrl+F9 ออนไลน์, Ctrl+F10 ออฟไลน์",
     "settings_mods": "ม็อด",
-    "sample_notification": "การแจ้งเตือนทดสอบ"
+    "sample_notification": "การแจ้งเตือนทดสอบ",
+    "settings_show_welcome": "แสดงหน้าต้อนรับ"
   },
   "tr": {
     "ready": "Mesaj",
@@ -354,7 +374,8 @@
     "settings_dev_mode": "Geliştirici modu",
     "settings_dev_description": "Test bildirimlerini açar: Ctrl+F9 çevrimiçi, Ctrl+F10 çevrimdışı.",
     "settings_mods": "Modlar",
-    "sample_notification": "Test bildirimi"
+    "sample_notification": "Test bildirimi",
+    "settings_show_welcome": "Karşılama ekranını göster"
   },
   "uk": {
     "ready": "Написати",
@@ -371,7 +392,8 @@
     "settings_dev_mode": "Режим розробника",
     "settings_dev_description": "Вмикає тестові сповіщення: Ctrl+F9 — у мережі, Ctrl+F10 — поза мережею.",
     "settings_mods": "Моди",
-    "sample_notification": "Тестове сповіщення"
+    "sample_notification": "Тестове сповіщення",
+    "settings_show_welcome": "Показати вітання"
   },
   "vi": {
     "ready": "Nhắn tin",
@@ -388,7 +410,8 @@
     "settings_dev_mode": "Chế độ nhà phát triển",
     "settings_dev_description": "Bật thông báo thử nghiệm: Ctrl+F9 trực tuyến, Ctrl+F10 ngoại tuyến.",
     "settings_mods": "Bản mod",
-    "sample_notification": "Thông báo thử"
+    "sample_notification": "Thông báo thử",
+    "settings_show_welcome": "Hiện màn hình chào mừng"
   },
   "zh-cn": {
     "ready": "私聊",
@@ -405,7 +428,8 @@
     "settings_dev_mode": "开发者模式",
     "settings_dev_description": "启用测试通知：Ctrl+F9 为在线，Ctrl+F10 为离线。",
     "settings_mods": "模组",
-    "sample_notification": "测试通知"
+    "sample_notification": "测试通知",
+    "settings_show_welcome": "显示欢迎界面"
   },
   "zh-tw": {
     "ready": "私訊",
@@ -422,6 +446,7 @@
     "settings_dev_mode": "開發者模式",
     "settings_dev_description": "啟用測試通知：Ctrl+F9 為在線，Ctrl+F10 為離線。",
     "settings_mods": "模組",
-    "sample_notification": "測試通知"
+    "sample_notification": "測試通知",
+    "settings_show_welcome": "顯示歡迎畫面"
   }
 }

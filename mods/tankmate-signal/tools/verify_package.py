@@ -23,6 +23,7 @@ ASSETS = {
     WELCOME_UI: b"CWS",
     BATTLE_UI: b"CWS",
     BATTLE_PM_MODULE: b"\x03\xf3\r\n",
+    "res/scripts/client/gui/mods/tankmate_mod_ui.pyc": b"\x03\xf3\r\n",
     TEXTURES + "welcome-labels.json": b"{",
     TEXTURES + "plate.png": b"\x89PNG\r\n\x1a\n",
     TEXTURES + "profile-online.png": b"\x89PNG\r\n\x1a\n",
@@ -74,7 +75,8 @@ def verify_package(path):
         except (zlib.error, struct.error):
             raise ValueError("Invalid Settings UI SWF")
         if len(body) + 8 != size or not all(name in body for name in (
-                b"as_setTankmateSettings", b"tankmate.signal", b"tankmateMods")):
+                b"as_setTankmateSettings", b"tankmate.signal", b"tankmateMods",
+                b"as_setFrontlineSettings", b"frontline.settings")):
             raise ValueError("Settings UI does not provide the mod settings bridge")
         welcome = archive.read(WELCOME_UI)
         try:

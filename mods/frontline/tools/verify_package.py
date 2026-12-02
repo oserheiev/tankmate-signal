@@ -13,9 +13,15 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 MINIMAP = 'res/gui/flash/minimap.swf'
+SETTINGS = 'res/gui/flash/frontlineSettings.swf'
+WELCOME = 'res/gui/flash/frontlineWelcome.swf'
+LABELS = 'res/gui/maps/icons/frontline/frontline-labels.json'
+WELCOME_MAP = 'res/gui/maps/icons/frontline/prokhorovka-battle.png'
+SHARED_ASSETS = ROOT.parent / 'tankmate-signal/assets/scaleform'
 MODULES = {'res/scripts/client/gui/mods/' + module + '.pyc'
-           for module in ('mod_frontline', 'frontline_client', 'frontline_model', 'frontline_style')}
-ENTRIES = {'meta.xml', MINIMAP} | MODULES
+           for module in ('mod_frontline', 'frontline_client', 'frontline_model', 'frontline_style',
+                          'frontline_settings', 'frontline_welcome', 'frontline_labels', 'frontline_mod_ui')}
+ENTRIES = {'meta.xml', MINIMAP, SETTINGS, WELCOME, WELCOME_MAP, LABELS} | MODULES
 
 
 def verify_package(path, release_version=None):
@@ -36,15 +42,26 @@ def verify_package(path, release_version=None):
         for module in MODULES:
             if not archive.read(module).startswith(b'\x03\xf3\r\n\x00\x00\x00\x00'):
                 raise ValueError('Invalid Python 2.7 bytecode: ' + module)
+        if archive.read(LABELS) != (ROOT / 'src/translations/frontline-labels.json').read_bytes():
+            raise ValueError('Frontline translations differ from the source catalog')
+        welcome_map = archive.read(WELCOME_MAP)
+        if (not welcome_map.startswith(b'\x89PNG\r\n\x1a\n')
+                or welcome_map != (ROOT / 'assets/welcome/prokhorovka-battle.png').read_bytes()):
+            raise ValueError('Invalid Frontline welcome minimap')
         movie = archive.read(MINIMAP)
         body = zlib.decompress(movie[8:])
         if (movie[:3] != b'CWS' or struct.unpack('<I', movie[4:8])[0] != len(body) + 8
                 or not all(symbol in body for symbol in (
                     b'minimapUI', b'as_drawFrontline', b'as_setFrontlineEnabled',
-                    b'as_setFrontlineSettings', b'as_takeFrontlineDistance', b'as_takeFrontlineStyle',
-                    b'DropdownMenu_ScrollingList', b'DropDownListItemRendererSound',
                     b'drawFrontlineRegions'))):
             raise ValueError('Invalid minimap bridge')
+        for asset, name, bridge in ((SETTINGS, 'settings-window', b'as_setFrontlineSettings'),
+                                    (WELCOME, 'welcome-dialog', b'buildFrontlinePreview')):
+            shared = archive.read(asset)
+            metadata = json.loads((SHARED_ASSETS / (name + '.build.json')).read_text(encoding='utf-8'))
+            if (not shared.startswith(b'CWS') or bridge not in zlib.decompress(shared[8:])
+                    or hashlib.sha256(shared).hexdigest() != metadata['asset_sha256']):
+                raise ValueError('Invalid native UI movie: ' + asset)
         metadata = json.loads((ROOT / 'assets/scaleform/minimap.build.json').read_text(encoding='utf-8'))
         source = (ROOT / 'src/scaleform/MinimapUI.mods.as').read_text(encoding='utf-8').encode('utf-8')
         if (hashlib.sha256(movie).hexdigest() != metadata['asset_sha256']

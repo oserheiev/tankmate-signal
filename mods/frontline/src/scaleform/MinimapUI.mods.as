@@ -1,13 +1,6 @@
       private var frontlineLayer:Shape;
-      private var frontlineSettings:Sprite;
-      private var frontlineDistance:DropdownMenu;
-      private var frontlineStyle:DropdownMenu;
-      private var frontlineLabel:TextField;
       private var frontlineSegments:Array = [];
       private var frontlineRegions:Array = [];
-      private var frontlineSelection:int;
-      private var frontlineStyleSelection:int;
-      private var frontlineSyncing:Boolean;
       private var frontlineEnabled:Boolean;
 
       public function as_setFrontlineEnabled(enabled:Boolean):void
@@ -17,95 +10,17 @@
          {
             frontlineLayer = new Shape();
             addChildAt(frontlineLayer, getChildIndex(entriesContainer));
-
-            frontlineSettings = new Sprite();
-            frontlineLabel = new TextField();
-            frontlineLabel.defaultTextFormat = new TextFormat("$FieldFont", 11, 0xE9E2D0);
-            frontlineLabel.selectable = false;
-            frontlineLabel.mouseEnabled = false;
-            frontlineLabel.width = 61;
-            frontlineLabel.height = 21;
-            frontlineLabel.text = "Frontline";
-            frontlineSettings.addChild(frontlineLabel);
-            frontlineDistance = createFrontlineDropdown(61, 65, [
-               {label:"50 m"}, {label:"100 m"}, {label:"150 m"}]);
-            frontlineDistance.addEventListener(ListEvent.INDEX_CHANGE, frontlineDistanceChanged);
-            frontlineSettings.addChild(frontlineDistance);
-            frontlineStyle = createFrontlineDropdown(129, 83, [
-               {label:"Angular"}, {label:"Smooth"}]);
-            frontlineStyle.addEventListener(ListEvent.INDEX_CHANGE, frontlineStyleChanged);
-            frontlineSettings.addChild(frontlineStyle);
-            addChild(frontlineSettings);
          }
          if (frontlineLayer != null)
          {
             frontlineLayer.visible = enabled;
-            frontlineSettings.visible = enabled;
             if (!enabled)
             {
-               frontlineDistance.close();
-               frontlineStyle.close();
                frontlineSegments = [];
                frontlineRegions = [];
             }
          }
          drawFrontline();
-      }
-
-      private function createFrontlineDropdown(offset:Number, width:Number, choices:Array):DropdownMenu
-      {
-         var dropdown:DropdownMenu = App.utils.classFactory.getComponent("DropdownMenuUI", DropdownMenu) as DropdownMenu;
-         dropdown.dropdown = "DropdownMenu_ScrollingList";
-         dropdown.itemRenderer = "DropDownListItemRendererSound";
-         dropdown.width = width;
-         dropdown.x = offset;
-         dropdown.rowCount = choices.length;
-         dropdown.handleScroll = false;
-         dropdown.menuDirection = "up";
-         dropdown.dataProvider = new DataProvider(choices);
-         return dropdown;
-      }
-
-      public function as_setFrontlineSettings(distance:int, smooth:Boolean, saveError:Boolean):void
-      {
-         if (frontlineDistance != null)
-         {
-            frontlineSyncing = true;
-            frontlineDistance.selectedIndex = distance / 50 - 1;
-            frontlineStyle.selectedIndex = smooth ? 1 : 0;
-            frontlineLabel.text = saveError ? "Save failed" : "Frontline";
-            frontlineSyncing = false;
-         }
-      }
-
-      public function as_takeFrontlineStyle():int
-      {
-         var selected:int = frontlineStyleSelection;
-         frontlineStyleSelection = 0;
-         return selected;
-      }
-
-      public function as_takeFrontlineDistance():int
-      {
-         var selected:int = frontlineSelection;
-         frontlineSelection = 0;
-         return selected;
-      }
-
-      private function frontlineStyleChanged(event:ListEvent):void
-      {
-         if (!frontlineSyncing && event.index >= 0 && event.index <= 1)
-         {
-            frontlineStyleSelection = event.index + 1;
-         }
-      }
-
-      private function frontlineDistanceChanged(event:ListEvent):void
-      {
-         if (!frontlineSyncing && event.index >= 0 && event.index < 3)
-         {
-            frontlineSelection = (event.index + 1) * 50;
-         }
       }
 
       public function as_drawFrontline(segments:Array, regions:Array):void
@@ -125,16 +40,7 @@
       {
          if (frontlineLayer != null)
          {
-            frontlineDistance.removeEventListener(ListEvent.INDEX_CHANGE, frontlineDistanceChanged);
-            frontlineDistance.dispose();
-            frontlineStyle.removeEventListener(ListEvent.INDEX_CHANGE, frontlineStyleChanged);
-            frontlineStyle.dispose();
-            removeChild(frontlineSettings);
             removeChild(frontlineLayer);
-            frontlineDistance = null;
-            frontlineStyle = null;
-            frontlineSettings = null;
-            frontlineLabel = null;
             frontlineLayer = null;
             frontlineSegments = [];
             frontlineRegions = [];
@@ -156,8 +62,6 @@
          }
          frontlineLayer.x = background.x;
          frontlineLayer.y = background.y;
-         frontlineSettings.x = background.x + background.width - 212;
-         frontlineSettings.y = background.y - 22;
          drawFrontlineRegions(graphics, "ally", 0x9BD386);
          drawFrontlineRegions(graphics, "enemy", 0xF38473);
          drawFrontlineSegments(graphics, 5.5, 0x21251E);

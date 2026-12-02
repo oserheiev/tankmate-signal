@@ -1,11 +1,15 @@
 import json
 from pathlib import Path
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 from test_notifications import load_mod
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'shared/mod-ui'))
+from mod_ui import SettingsRegistry
 
 
 class ModsSettingsTests(unittest.TestCase):
@@ -14,7 +18,6 @@ class ModsSettingsTests(unittest.TestCase):
         self.mod._set_whisper_hotkey("CTRL+T")
         self.window = SimpleNamespace(flashObject=Mock())
         self.panel = self.mod.ModsSettings(self.window)
-        self.mod._settings_panel = self.panel
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "configs" / "tankmate_signal.json"
@@ -104,9 +107,14 @@ class ModsSettingsHookTests(unittest.TestCase):
             "onSettingsChange": Mock()})
         self.view_settings = type("ViewSettings", (), {
             "getDAAPIObject": lambda value: {"alias": value.alias, "url": "settingsWindow.swf"}})
-        self.mod._install_settings_hooks(self.cls, self.view_settings)
+        self.registry = SettingsRegistry(self.cls, self.view_settings, dict)
+        self.registry.register('tankmate.signal', 'tankmateSettings.swf', self.mod._make_settings_panel)
         self.window = self.cls()
         self.window.flashObject = Mock()
+
+    @property
+    def panel(self):
+        return self.registry._windows[self.window]['tankmate.signal']
 
     def test_only_settings_view_uses_bundled_ui_and_cleanup_restores_loader(self):
         settings = self.view_settings()
@@ -115,24 +123,24 @@ class ModsSettingsHookTests(unittest.TestCase):
         other.alias = "simpleDialog"
         self.assertEqual(settings.getDAAPIObject()["url"], "tankmateSettings.swf")
         self.assertEqual(other.getDAAPIObject()["url"], "settingsWindow.swf")
-        self.mod._unregister_settings()
+        self.registry.unregister("tankmate.signal")
         self.assertEqual(settings.getDAAPIObject()["url"], "settingsWindow.swf")
 
     def test_cancel_discards_pending_hotkey_and_dev_mode(self):
         self.mod._set_whisper_hotkey("CTRL+T")
         self.window._populate()
         self.assertTrue(self.mod._settings_open)
-        self.mod._settings_panel.stage("ALT+T")
-        self.mod._settings_panel.on_change({"action": "dev_mode", "value": True})
+        self.panel.stage("ALT+T")
+        self.panel.on_change({"action": "dev_mode", "value": True})
         self.window._dispose()
         self.assertFalse(self.mod._settings_open)
-        self.assertIsNone(self.mod._settings_panel)
+        self.assertNotIn(self.window, self.registry._windows)
         self.assertEqual(self.mod._whisper_hotkey_label, "Ctrl+T")
         self.assertFalse(self.mod._dev_mode)
 
     def test_mod_callbacks_do_not_preview_stock_settings(self):
         self.window._populate()
-        original = self.mod._settings_hooks["onSettingsChange"][0]
+        original = self.registry._hooks["onSettingsChange"][0]
         self.window.onSettingsChange("tankmate.signal", {"action": "dev_mode", "value": True})
         original.assert_not_called()
         self.window.onSettingsChange("keyboard", {"forward": 87})
@@ -140,8 +148,8 @@ class ModsSettingsHookTests(unittest.TestCase):
 
     def test_failed_mod_save_still_applies_native_settings(self):
         self.window._populate()
-        original = self.mod._settings_hooks["_SettingsWindow__apply"][0]
-        with patch.object(self.mod._settings_panel, "apply", return_value=False):
+        original = self.registry._hooks["_SettingsWindow__apply"][0]
+        with patch.object(self.panel, "apply", return_value=False):
             result = self.window._SettingsWindow__apply({"native_setting": True}, False, True)
         original.assert_called_once_with(self.window, {"native_setting": True}, False, True)
         self.assertEqual(result, "applied")
