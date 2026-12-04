@@ -17,7 +17,7 @@ _DEFAULT_LABELS = {
     'saveErrorLabel': 'Could not save settings.',
     'showWelcome': 'About this mod',
     'gotIt': 'Got it',
-    'intro': 'Read a short WWII fact above the ammunition and equipment bar during the countdown.',
+    'intro': 'Once the battle HUD is ready, a WWII fact appears above the ammunition and equipment bar for 10 seconds.',
     'details': 'Available in Standard, Encounter, and Assault Random Battles. Use Settings > Mods > WWII Facts to change the card size or turn the mod off.',
     'sampleLabel': 'Example fact',
 }

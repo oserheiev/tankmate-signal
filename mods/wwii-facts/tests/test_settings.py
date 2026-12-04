@@ -69,7 +69,7 @@ class SettingsTests(unittest.TestCase):
         welcome = settings.build_welcome_payload(sample_store, 'uk', labels)
         self.assertEqual(welcome['factSample'], 'Зразок для uk')
         self.assertEqual(welcome['gotIt'], 'Зрозуміло')
-        self.assertIn('відліку', welcome['intro'])
+        self.assertIn('10 секунд', welcome['intro'])
 
     def test_failed_save_keeps_pending_change_available_for_retry(self):
         self.panel.on_change({'action': 'enabled', 'value': False})

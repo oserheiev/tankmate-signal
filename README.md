@@ -4,7 +4,7 @@
 | --- | --- |
 | [Tankmate Signal](mods/tankmate-signal/README.md) | Friend presence alerts and private messaging in battle. |
 | [Frontline](mods/frontline/README.md) | Dynamic nearest-tank boundary on the battle minimap. |
-| [WWII Facts](mods/wwii-facts/README.md) | Historical facts during the Random Battle countdown. |
+| [WWII Facts](mods/wwii-facts/README.md) | A historical fact when the Random Battle HUD appears. |
 
 ## Test, build, and install
 

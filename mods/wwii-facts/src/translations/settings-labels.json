@@ -6,7 +6,7 @@
     "saveErrorLabel": "Could not save settings.",
     "showWelcome": "About this mod",
     "gotIt": "Got it",
-    "intro": "Read a short WWII fact above the ammunition and equipment bar during the countdown.",
+    "intro": "Once the battle HUD is ready, a WWII fact appears above the ammunition and equipment bar for 10 seconds.",
     "details": "Available in Standard, Encounter, and Assault Random Battles. Use Settings > Mods > WWII Facts to change the card size or turn the mod off.",
     "sampleLabel": "Example fact"
   },
@@ -17,7 +17,7 @@
     "saveErrorLabel": "Не удалось сохранить настройки.",
     "showWelcome": "О моде",
     "gotIt": "Понятно",
-    "intro": "Во время отсчёта до начала боя над панелью снарядов и оборудования появляется короткий факт о Второй мировой войне.",
+    "intro": "После загрузки боя над панелью снарядов и оборудования на 10 секунд появляется исторический факт.",
     "details": "Карточка доступна в стандартном, встречном бою и штурме. Размер карточки и сам мод можно настроить в разделе «Настройки / Моды / WWII Facts».",
     "sampleLabel": "Пример факта"
   },
@@ -28,7 +28,7 @@
     "saveErrorLabel": "Не вдалося зберегти налаштування.",
     "showWelcome": "Про мод",
     "gotIt": "Зрозуміло",
-    "intro": "Під час відліку до початку бою над панеллю снарядів та обладнання з’являється короткий факт про Другу світову війну.",
+    "intro": "Після завантаження бою над панеллю снарядів та обладнання на 10 секунд з’являється історичний факт.",
     "details": "Картка доступна у стандартному, зустрічному бою та штурмі. Розмір картки та сам мод можна змінити в розділі «Налаштування / Моди / WWII Facts».",
     "sampleLabel": "Приклад факту"
   }

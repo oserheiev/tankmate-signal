@@ -1,10 +1,11 @@
-"""Show a historical fact during the stock Random Battle countdown."""
+"""Show one historical fact when the Random Battle HUD becomes visible."""
 
 import logging
 import os
 
 import BattleReplay
 import BigWorld
+import Windowing
 from constants import ARENA_BONUS_TYPE, ARENA_GUI_TYPE, ARENA_PERIOD
 from ReplayEvents import g_replayEvents
 from gui.Scaleform.daapi.view.battle.classic.page import ClassicPage
@@ -16,6 +17,8 @@ from gui.mods.wwii_facts_store import FactStore, get_language, load_catalog
 _LOG = logging.getLogger('WWII Facts')
 _CONFIG = os.path.join('mods', 'configs', 'wwii_facts.json')
 _RANDOM_RULES = ('ctf', 'domination', 'assault')
+_DISPLAY_SECONDS = 10.0
+_HUD_PERIODS = (ARENA_PERIOD.WAITING, ARENA_PERIOD.PREBATTLE, ARENA_PERIOD.BATTLE)
 _AMMO_PANEL = BATTLE_VIEW_ALIASES.CONSUMABLES_PANEL
 _ACTIVE = {}
 _ORIGINALS = {}
@@ -29,13 +32,11 @@ def _on_replay_message(message, args):
     _replay_message_until = BigWorld.time() + 3.0
 
 
-def _countdown_active(visitor, replay, period):
-    if period != ARENA_PERIOD.PREBATTLE:
-        return False
-    if replay is not None and not replay.isServerSideReplay:
-        return replay.getArenaLength() > 0
-    end_time = visitor.getArenaPeriodEndTime()
-    return end_time is not None and end_time > BigWorld.serverTime()
+def _on_window_accessibility_changed(accessible):
+    if not accessible:
+        now = BigWorld.time()
+        for battle in _ACTIVE.values():
+            battle.pause(now)
 
 
 class BattleFact(object):
@@ -48,6 +49,8 @@ class BattleFact(object):
         self.counted = False
         self.enabled = None
         self.replay_sample = False
+        self.remaining = _DISPLAY_SECONDS
+        self.deadline = None
 
     def schedule(self, delay=0.1):
         self.callback = BigWorld.callback(delay, self.tick)
@@ -56,6 +59,12 @@ class BattleFact(object):
         if self.callback is not None:
             BigWorld.cancelCallback(self.callback)
             self.callback = None
+        self.pause(BigWorld.time())
+
+    def pause(self, now):
+        if self.deadline is not None:
+            self.remaining = min(self.remaining, max(0.0, self.deadline - now))
+            self.deadline = None
         if self.card is not None:
             self.card.hide()
 
@@ -64,7 +73,7 @@ class BattleFact(object):
         self.enabled = enabled
         if not enabled:
             self.stop()
-        elif was_disabled:
+        elif was_disabled and self.remaining > 0:
             self.schedule()
 
     def tick(self):
@@ -74,10 +83,15 @@ class BattleFact(object):
             if delay is not None:
                 self.schedule(delay)
         except Exception:
-            _LOG.exception('Could not update the countdown fact')
+            _LOG.exception('Could not update the historical fact card')
             self.stop()
 
     def refresh(self):
+        now = BigWorld.time()
+        if self.remaining <= 0 or (self.deadline is not None and now >= self.deadline):
+            self.pause(now)
+            return None
+
         view = self.view
         visitor = view.sessionProvider.arenaVisitor
         arena_type = visitor.getArenaType() if visitor is not None else None
@@ -89,17 +103,12 @@ class BattleFact(object):
             return None
 
         replay = BattleReplay.g_replayCtrl if BattleReplay.isPlaying() else None
-        if replay is not None:
-            countdown = (not replay.isTimeWarpInProgress
-                         and _countdown_active(visitor, replay, replay.getArenaPeriod()))
-        else:
-            period = visitor.getArenaPeriod()
-            if period >= ARENA_PERIOD.BATTLE:
-                self.stop()
-                return None
-            countdown = _countdown_active(visitor, None, period)
+        period = replay.getArenaPeriod() if replay is not None else visitor.getArenaPeriod()
+        if period == ARENA_PERIOD.AFTERBATTLE:
+            self.pause(now)
+            return None
 
-        if self.store is None and (replay is not None or countdown):
+        if self.store is None:
             self.store = FactStore(_CONFIG, load_catalog())
             if self.enabled is None:
                 self.enabled = self.store.enabled
@@ -107,12 +116,14 @@ class BattleFact(object):
         if self.enabled is False or (replay is not None and not self.replay_sample):
             return None
 
-        if not (countdown and view._isDAAPIInited() and not view._isBattleLoading
+        if not (period in _HUD_PERIODS
+                and (replay is None or not replay.isTimeWarpInProgress)
+                and BigWorld.isWindowVisible() and Windowing.isWindowAccessible()
+                and view._isDAAPIInited() and not view._isBattleLoading
                 and view.isGuiVisible() and view.getComponent(_AMMO_PANEL) is not None
                 and view.as_isComponentVisibleS(_AMMO_PANEL)):
-            if self.card is not None:
-                self.card.hide()
-            return 0.1 if countdown or not replay else 0.25
+            self.pause(now)
+            return 0.1
 
         if self.card is None:
             language = get_language()
@@ -127,10 +138,15 @@ class BattleFact(object):
                 return None
             self.card = FactCard(message, self.store.card_scale)
 
-        reserve_help = replay is not None and BigWorld.time() < _replay_message_until
-        if self.card.show(get_hud_scale(view), reserve_help) and not self.counted and not replay:
-            self.counted = True
-            self.store.record_shown(self.fact_id)
+        reserve_help = replay is not None and now < _replay_message_until
+        if self.card.show(get_hud_scale(view), reserve_help):
+            if self.deadline is None:
+                self.deadline = now + self.remaining
+            if not self.counted and replay is None:
+                self.counted = True
+                self.store.record_shown(self.fact_id)
+        else:
+            self.pause(now)
         return 0.1
 
 
@@ -149,7 +165,7 @@ def _dispose(view):
         if battle is not None:
             battle.stop()
     except Exception:
-        _LOG.exception('Could not remove the countdown fact')
+        _LOG.exception('Could not remove the historical fact card')
     return _ORIGINALS['_dispose'][0](view)
 
 
@@ -160,12 +176,14 @@ def _install_hud():
         _ORIGINALS[name] = (getattr(ClassicPage, name), name in ClassicPage.__dict__)
         setattr(ClassicPage, name, hook)
     g_replayEvents.onWatcherNotify += _on_replay_message
+    Windowing.addWindowAccessibilitynHandler(_on_window_accessibility_changed)
 
 
 def _uninstall_hud():
     global _replay_message_until
     if _ORIGINALS:
         g_replayEvents.onWatcherNotify -= _on_replay_message
+        Windowing.removeWindowAccessibilityHandler(_on_window_accessibility_changed)
     _replay_message_until = 0.0
     for battle in _ACTIVE.values():
         battle.stop()

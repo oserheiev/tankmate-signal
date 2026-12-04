@@ -90,7 +90,7 @@ $($compilation -join [Environment]::NewLine)
     <id>local.wwii-facts</id>
     <version>$version</version>
     <name>WWII Facts</name>
-    <description>Historical facts during the Random Battle countdown</description>
+    <description>A historical fact when the Random Battle HUD appears</description>
 </root>
 "@
     [WotmodBuilder]::WritePackage($staged, $manifest, $assets.Keys, $assets.Values)

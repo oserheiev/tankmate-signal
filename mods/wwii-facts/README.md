@@ -1,6 +1,6 @@
 # WWII Facts
 
-WWII Facts shows one short historical fact above the ammunition and equipment bar during the pre-battle countdown in Standard, Encounter, and Assault Random Battles. The card disappears at battle start. The catalog includes 1,045 facts in English, Russian, and Ukrainian, covering the war in Europe and the Pacific, civilian life, equipment, and logistics. The mod uses the client language with English as the fallback. Facts are shuffled and shown once each per cycle, with progress kept between launches.
+WWII Facts shows one short historical fact above the ammunition and equipment bar when the HUD is ready in Standard, Encounter, and Assault Random Battles. The card stays visible for 10 seconds, even if the battle has already started. Its timer pauses while the game is minimized or the HUD is hidden and resumes when the card is visible again. The catalog includes 1,045 facts in English, Russian, and Ukrainian, covering the war in Europe and the Pacific, civilian life, equipment, and logistics. The mod uses the client language with English as the fallback. Facts are shuffled and shown once each per cycle, with progress kept between launches.
 
 Under **Settings → Mods → WWII Facts**, use **Enable mod** to turn the card on or off and **Card size** to select 80%, 100%, or 125%. The card is enabled at 100% by default. **Apply** or **OK** saves changes and **Cancel** discards them. The file `mods/configs/wwii_facts.json` stores preferences and rotation progress.
 
@@ -22,4 +22,4 @@ To install, close the game and run the build again without `-PackageOnly`. To un
 
 ## Replay check for development
 
-With the game closed, set `"replay_sample": true` in `mods/configs/wwii_facts.json` while keeping the other keys. Open a supported Random Battle replay with its pre-battle countdown included. The card uses the same HUD position and size as in a live battle and shows a fixed sample without advancing the rotation. Remove the flag or set it to `false` for normal replay behavior.
+With the game closed, set `"replay_sample": true` in `mods/configs/wwii_facts.json` while keeping the other keys. Open a supported Random Battle replay. The card uses the same position, size, and display timer as in a live battle and shows a fixed sample without advancing the rotation. Remove the flag or set it to `false` for normal replay behavior.

@@ -26,20 +26,20 @@ class BattleHudTest(unittest.TestCase):
         self.recorded = []
         self.drawn = []
         self.replay = False
-        self.isServerSideReplay = False
         self.replay_period = 2
-        self.replay_remaining = 15
         self.warping = False
         self.gameplay = 'ctf'
         self.gui_type = 1
         self.bonus = 1
         self.period = 2
-        self.end = 25
         self.now = 10
         self.enabled = True
         self.replay_sample = False
         self.scale = 125
         self.visible = True
+        self.window_visible = True
+        self.accessible = True
+        self.accessibility_handlers = []
         self.ready = True
         self.registered = True
         self.loading = False
@@ -105,7 +105,7 @@ class BattleHudTest(unittest.TestCase):
             def show(card, hud_scale, reserve_replay_help=False):
                 self.message_room_reserved.append(reserve_replay_help)
                 self.shown.append((card.text, card.scale))
-                self.drawn.append(card.text)
+                self.drawn[:] = [card.text]
                 return True
 
             def hide(card):
@@ -115,7 +115,6 @@ class BattleHudTest(unittest.TestCase):
             getArenaGuiType=lambda: self.gui_type,
             getArenaBonusType=lambda: self.bonus,
             getArenaPeriod=lambda: self.period,
-            getArenaPeriodEndTime=lambda: self.end,
             getArenaType=lambda: types.SimpleNamespace(gameplayName=self.gameplay),
         )
         self.page = ClassicPage()
@@ -125,12 +124,16 @@ class BattleHudTest(unittest.TestCase):
         self.mod = load_module('mod_wwii_facts', {
             'BattleReplay': types.SimpleNamespace(isPlaying=lambda: self.replay, g_replayCtrl=self),
             'BigWorld': types.SimpleNamespace(callback=self.schedule, cancelCallback=self.callbacks.pop,
-                                              serverTime=lambda: self.now, time=lambda: self.now),
+                                              time=lambda: self.now,
+                                              isWindowVisible=lambda: self.window_visible),
+            'Windowing': types.SimpleNamespace(isWindowAccessible=lambda: self.accessible,
+                                               addWindowAccessibilitynHandler=self.accessibility_handlers.append,
+                                               removeWindowAccessibilityHandler=self.accessibility_handlers.remove),
             'ReplayEvents': types.SimpleNamespace(g_replayEvents=types.SimpleNamespace(onWatcherNotify=self.watcher)),
             'constants': types.SimpleNamespace(ARENA_BONUS_TYPE=types.SimpleNamespace(REGULAR=1),
                                                ARENA_GUI_TYPE=types.SimpleNamespace(RANDOM=1),
                                                ARENA_PERIOD=types.SimpleNamespace(IDLE=0, WAITING=1,
-                                                                                 PREBATTLE=2, BATTLE=3)),
+                                                                                 PREBATTLE=2, BATTLE=3, AFTERBATTLE=4)),
             'gui.Scaleform.daapi.view.battle.classic.page': types.SimpleNamespace(ClassicPage=ClassicPage),
             'gui.Scaleform.genConsts.BATTLE_VIEW_ALIASES': types.SimpleNamespace(
                 BATTLE_VIEW_ALIASES=types.SimpleNamespace(CONSUMABLES_PANEL='consumablesPanel')),
@@ -147,9 +150,6 @@ class BattleHudTest(unittest.TestCase):
 
     def getArenaPeriod(self):
         return self.replay_period
-
-    def getArenaLength(self):
-        return self.replay_remaining
 
     def schedule(self, delay, callback):
         self.next_callback += 1
@@ -211,20 +211,81 @@ class BattleHudTest(unittest.TestCase):
                 self.page._dispose()
         self.assertEqual([], self.recorded)
 
-    def test_waits_until_countdown_and_removes_card_at_expiration(self):
+    def test_shows_as_soon_as_hud_is_ready_before_countdown(self):
         self.period = 1
-        self.enabled = False
+        self.page._populate()
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.assertEqual(['f1'], self.recorded)
+
+    def test_late_load_gets_ten_seconds_after_battle_starts(self):
+        self.loading = True
+        self.now = 24
         self.page._populate()
         self.advance()
         self.assertEqual([], self.recorded)
-        self.enabled = True
-        self.period = 2
+
+        self.period = 3
+        self.now = 28
+        self.loading = False
         self.advance()
         self.assertEqual(['First live fact'], self.drawn)
-        self.now = 25
+        self.now = 37
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.now = 38
         self.advance()
         self.assertEqual([], self.drawn)
         self.assertEqual(['f1'], self.recorded)
+        self.assertEqual({}, self.callbacks)
+
+    def test_loss_of_window_accessibility_pauses_even_without_background_ticks(self):
+        self.now = 22
+        self.page._populate()
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+
+        self.now = 24
+        self.accessible = self.window_visible = False
+        handler, = self.accessibility_handlers
+        handler(False)
+        self.assertEqual([], self.drawn)
+
+        self.now = 45
+        self.period = 3
+        self.accessible = self.window_visible = True
+        handler(True)
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.now = 52
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.now = 53
+        self.advance()
+        self.assertEqual([], self.drawn)
+        self.assertEqual(['f1'], self.recorded)
+
+    def test_loading_while_minimized_waits_for_return(self):
+        self.window_visible = False
+        self.page._populate()
+        self.advance()
+        self.assertEqual([], self.drawn)
+        self.assertEqual([], self.recorded)
+        self.period = 3
+        self.now = 28
+        self.window_visible = True
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+
+    def test_battle_end_stops_pending_display(self):
+        self.window_visible = False
+        self.page._populate()
+        self.advance()
+        self.window_visible = True
+        self.period = 4
+        self.advance()
+        self.assertEqual([], self.recorded)
+        self.assertEqual({}, self.callbacks)
 
     def test_hud_disposal_removes_card_and_pending_callback(self):
         self.page._populate()
@@ -248,7 +309,7 @@ class BattleHudTest(unittest.TestCase):
         self.assertEqual(['First live fact'], self.drawn)
         self.assertEqual(['f1'], self.recorded)
 
-    def test_replay_opt_in_uses_recorded_countdown_without_consuming_rotation(self):
+    def test_replay_opt_in_pauses_during_seek_without_consuming_rotation(self):
         self.replay = True
         self.period = 3
         self.page._populate()
@@ -267,18 +328,21 @@ class BattleHudTest(unittest.TestCase):
         self.warping = False
         self.replay_period = 3
         self.advance()
-        self.assertEqual([], self.drawn)
+        self.assertEqual(['Fixed replay sample'], self.drawn)
         self.assertEqual([], self.recorded)
 
-    def test_server_replay_uses_the_server_countdown_clock(self):
+    def test_replay_card_stays_after_countdown_until_its_own_timer_expires(self):
         self.replay = True
         self.replay_sample = True
-        self.isServerSideReplay = True
-        self.replay_remaining = 0
+        self.now = 24
         self.page._populate()
         self.advance()
         self.assertEqual(['Fixed replay sample'], self.drawn)
+        self.replay_period = 3
         self.now = 25
+        self.advance()
+        self.assertEqual(['Fixed replay sample'], self.drawn)
+        self.now = 34
         self.advance()
         self.assertEqual([], self.drawn)
 
