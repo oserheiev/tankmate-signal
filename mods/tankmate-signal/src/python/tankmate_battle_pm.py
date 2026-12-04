@@ -364,6 +364,9 @@ class BattlePrivateMessages(object):
         self.events.append((target, name, callback))
 
     def uninstall(self):
+        if self.view() is not None:
+            self._flash('as_disableTankmateConversations')
+            self.detach(self.view())
         for target, name, callback in reversed(self.events):
             event = getattr(target, name)
             event -= callback
@@ -377,7 +380,7 @@ class BattlePrivateMessages(object):
         self.hooks[:] = []
 
 
-def install(get_proto, is_replay, log):
+def install(get_proto, is_replay, log, active_view=None):
     import BigWorld
     from PlayerEvents import g_playerEvents
     from gui.Scaleform.daapi.view.battle.classic import player_menu_handler
@@ -567,6 +570,8 @@ def install(get_proto, is_replay, log):
         pm.listen(g_playerEvents, 'onDisconnected', pm.reset)
         handlers[action] = action
         setattr(menu_class, action, roster_message)
+        if active_view is not None:
+            pm.attach(active_view)
     except Exception:
         pm.uninstall()
         raise

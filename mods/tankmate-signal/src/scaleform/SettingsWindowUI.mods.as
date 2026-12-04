@@ -10,6 +10,8 @@
       private var frontlineStyleLabel:TextField;
       private var frontlineError:TextField;
       private var frontlineWelcome:SoundButtonEx;
+      private var frontlineEnabled:CheckBox;
+      private var wwiiFactsWelcome:SoundButtonEx;
       private var wwiiFactsContent:Sprite;
       private var wwiiFactsState:Object;
       private var wwiiFactsEnabled:CheckBox;
@@ -19,8 +21,10 @@
       private var innerKeys:Array = [];
       private var tankmateInnerTabs:ButtonBarEx;
       private var tankmateKey:KeyInput;
-      private var tankmateDeveloper:CheckBox;
+      private var tankmateEnabled:CheckBox;
       private var tankmateWelcome:SoundButtonEx;
+      private var tankmateOnlinePreview:SoundButtonEx;
+      private var tankmateOfflinePreview:SoundButtonEx;
       private var tankmateFieldSet:FieldSet;
       private var tankmateLabel:TextField;
       private var tankmateDescription:TextField;
@@ -162,40 +166,44 @@
 
          this.tankmateLabel = this.makeTankmateText();
          this.tankmateLabel.x = 24;
-         this.tankmateLabel.y = 65;
+         this.tankmateLabel.y = 115;
          this.tankmateLabel.width = 350;
          this.tankmateLabel.height = 28;
          this.tankmateContent.addChild(this.tankmateLabel);
 
          this.tankmateKey = this.makeTankmateComponent("KeyInputUI") as KeyInput;
          this.tankmateKey.x = 414;
-         this.tankmateKey.y = 62;
+         this.tankmateKey.y = 112;
          this.tankmateContent.addChild(this.tankmateKey);
          this.tankmateKey.addEventListener(Event.SELECT, this.onTankmateCapture, false, 0, true);
          this.tankmateKey.validateNow();
          this.tankmateKey.keys = [];
 
-         this.tankmateDeveloper = this.makeTankmateComponent("CheckBox") as CheckBox;
-         this.tankmateDeveloper.x = 24;
-         this.tankmateDeveloper.y = 112;
-         this.tankmateDeveloper.width = 550;
-         this.tankmateContent.addChild(this.tankmateDeveloper);
-         this.tankmateDeveloper.addEventListener(Event.SELECT, this.onTankmateDeveloper, false, 0, true);
+         this.tankmateEnabled = this.makeTankmateComponent("CheckBox") as CheckBox;
+         this.tankmateEnabled.x = 24;
+         this.tankmateEnabled.y = 62;
+         this.tankmateEnabled.width = 550;
+         this.tankmateContent.addChild(this.tankmateEnabled);
+         this.tankmateEnabled.addEventListener(Event.SELECT, this.onTankmateEnabled, false, 0, true);
 
          this.tankmateDescription = this.makeTankmateText();
          this.tankmateDescription.x = 44;
-         this.tankmateDescription.y = 140;
+         this.tankmateDescription.y = 84;
          this.tankmateDescription.width = 650;
-         this.tankmateDescription.height = 60;
+         this.tankmateDescription.height = 27;
          this.tankmateDescription.multiline = true;
          this.tankmateDescription.wordWrap = true;
          this.tankmateContent.addChild(this.tankmateDescription);
          var underline:Object = this.makeTankmateComponent("KeyItemUnderlineUI");
          underline.x = 24;
-         underline.y = 96;
+         underline.y = 146;
          underline.width = TANKMATE_CONTENT_WIDTH - 48;
          this.tankmateContent.addChild(underline);
          this.tankmateWelcome = this.makeWelcomeButton(this.tankmateContent, TANKMATE_LINK);
+         this.tankmateOnlinePreview = this.makePanelButton(this.tankmateContent, 24, 164);
+         this.tankmateOfflinePreview = this.makePanelButton(this.tankmateContent, 266, 164);
+         this.tankmateOnlinePreview.addEventListener(ButtonEvent.CLICK, this.onTankmatePreview, false, 0, true);
+         this.tankmateOfflinePreview.addEventListener(ButtonEvent.CLICK, this.onTankmatePreview, false, 0, true);
          this.buildFrontlinePane();
          this.buildWwiiFactsPane();
          this.refreshInnerTabs();
@@ -206,26 +214,39 @@
       {
          this.frontlineContent = new Sprite();
          this.tankmatePane.addChild(this.frontlineContent);
-         this.frontlineDistanceLabel = this.frontlineLabel(65);
-         this.frontlineStyleLabel = this.frontlineLabel(113);
-         this.frontlineDistance = this.frontlineMenu(62, 3);
-         this.frontlineStyle = this.frontlineMenu(110, 2);
-         this.frontlineError = this.frontlineLabel(160);
+         this.frontlineEnabled = this.makeTankmateComponent("CheckBox") as CheckBox;
+         this.frontlineEnabled.x = 24;
+         this.frontlineEnabled.y = 62;
+         this.frontlineEnabled.width = 550;
+         this.frontlineContent.addChild(this.frontlineEnabled);
+         this.frontlineEnabled.addEventListener(Event.SELECT, this.onFrontlineEnabled, false, 0, true);
+         this.frontlineDistanceLabel = this.frontlineLabel(113);
+         this.frontlineStyleLabel = this.frontlineLabel(161);
+         this.frontlineDistance = this.frontlineMenu(110, 3);
+         this.frontlineStyle = this.frontlineMenu(158, 2);
+         this.frontlineError = this.frontlineLabel(206);
          this.frontlineError.visible = false;
          this.frontlineWelcome = this.makeWelcomeButton(this.frontlineContent, FRONTLINE_LINK);
+         this.frontlineWelcome.y = 246;
          this.syncFrontlineControls();
       }
 
       private function makeWelcomeButton(parent:Sprite, link:String) : SoundButtonEx
       {
-         var button:SoundButtonEx = this.makeTankmateComponent(Linkages.BUTTON_BLACK) as SoundButtonEx;
-         button.x = 24;
-         button.y = 218;
-         button.setSize(230, 28);
+         var button:SoundButtonEx = this.makePanelButton(parent, 24, 218);
          button.data = link;
+         button.addEventListener(ButtonEvent.CLICK, this.onWelcomeClick, false, 0, true);
+         return button;
+      }
+
+      private function makePanelButton(parent:Sprite, left:Number, top:Number) : SoundButtonEx
+      {
+         var button:SoundButtonEx = this.makeTankmateComponent(Linkages.BUTTON_BLACK) as SoundButtonEx;
+         button.x = left;
+         button.y = top;
+         button.setSize(230, 28);
          button.visible = false;
          parent.addChild(button);
-         button.addEventListener(ButtonEvent.CLICK, this.onWelcomeClick, false, 0, true);
          return button;
       }
 
@@ -262,6 +283,7 @@
          this.wwiiFactsError.height = 28;
          this.wwiiFactsError.visible = false;
          this.wwiiFactsContent.addChild(this.wwiiFactsError);
+         this.wwiiFactsWelcome = this.makeWelcomeButton(this.wwiiFactsContent, WWII_FACTS_LINK);
          this.syncWwiiFactsControls();
       }
 
@@ -281,6 +303,7 @@
             this.wwiiFactsSize.selectedIndex = int(data.size);
             this.wwiiFactsError.text = data.saveErrorLabel;
             this.wwiiFactsError.visible = Boolean(data.error);
+            this.setPanelButtonLabel(this.wwiiFactsWelcome, data.welcomeLabel);
             this.tankmateSync = false;
          }
       }
@@ -301,7 +324,7 @@
          }
       }
 
-      private function setWelcomeLabel(button:SoundButtonEx, label:String) : void
+      private function setPanelButtonLabel(button:SoundButtonEx, label:String) : void
       {
          button.visible = label != null && label.length > 0;
          if(button.visible)
@@ -316,6 +339,11 @@
          onSettingsChangeS(String(button.data), {action:"show_welcome"});
       }
 
+      private function settingsLink(data:Object, fallback:String) : String
+      {
+         return data != null && data.settingsLink ? String(data.settingsLink) : fallback;
+      }
+
       private function syncFrontlineControls() : void
       {
          var data:Object = this.frontlineState;
@@ -324,11 +352,18 @@
             return;
          }
          this.tankmateSync = true;
+         this.frontlineEnabled.visible = Boolean(data.enabledLabel);
+         if(this.frontlineEnabled.visible)
+         {
+            this.frontlineEnabled.label = data.enabledLabel;
+            this.frontlineEnabled.selected = Boolean(data.enabled);
+         }
+         this.frontlineWelcome.data = this.settingsLink(data, FRONTLINE_LINK);
          this.frontlineDistanceLabel.text = data.checkDistanceLabel;
          this.frontlineStyleLabel.text = data.lineStyleLabel;
          this.frontlineError.text = data.saveErrorLabel;
          this.frontlineError.visible = Boolean(data.error);
-         this.setWelcomeLabel(this.frontlineWelcome, data.welcomeLabel);
+         this.setPanelButtonLabel(this.frontlineWelcome, data.welcomeLabel);
          if(this.frontlineDistance.dataProvider.length == 0)
          {
             this.frontlineDistance.dataProvider = this.frontlineChoices(data.distanceLabels);
@@ -375,11 +410,20 @@
          return dropdown;
       }
 
+      private function onFrontlineEnabled(event:Event) : void
+      {
+         if(!this.tankmateSync && this.frontlineEnabled.visible)
+         {
+            onSettingsChangeS(this.settingsLink(this.frontlineState, FRONTLINE_LINK),
+               {action:"enabled", value:Boolean(this.frontlineEnabled.selected)});
+         }
+      }
+
       private function onFrontlineChoice(event:ListEvent) : void
       {
          if(!this.tankmateSync && this.frontlineState != null && event.index >= 0)
          {
-            onSettingsChangeS(FRONTLINE_LINK, {
+            onSettingsChangeS(this.settingsLink(this.frontlineState, FRONTLINE_LINK), {
                action:event.currentTarget == this.frontlineDistance ? "distance" : "style", index:event.index});
          }
       }
@@ -418,7 +462,7 @@
          if(!this.tankmateContent.visible && this.tankmateCapture)
          {
             this.tankmateCapture = false;
-            onSettingsChangeS(TANKMATE_LINK, {action:"cancel_capture"});
+            onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK), {action:"cancel_capture"});
          }
       }
 
@@ -490,7 +534,7 @@
          if(!active && this.tankmateCapture)
          {
             this.tankmateCapture = false;
-            onSettingsChangeS(TANKMATE_LINK, {action:"cancel_capture"});
+            onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK), {action:"cancel_capture"});
          }
       }
 
@@ -501,11 +545,20 @@
             return;
          }
          this.tankmateSync = true;
-         this.tankmateLabel.text = this.tankmateState.hotkeyLabel;
-         this.tankmateDeveloper.label = this.tankmateState.devLabel;
-         this.tankmateDeveloper.selected = Boolean(this.tankmateState.dev_mode);
-         this.tankmateDescription.text = this.tankmateState.devDescription;
-         this.setWelcomeLabel(this.tankmateWelcome, this.tankmateState.welcomeLabel);
+         var data:Object = this.tankmateState;
+         var hasEnabled:Boolean = Boolean(data.enabledLabel);
+         this.tankmateLabel.text = data.hotkeyLabel;
+         this.tankmateEnabled.label = hasEnabled ? data.enabledLabel : data.devLabel;
+         this.tankmateEnabled.selected = hasEnabled ? Boolean(data.enabled) : Boolean(data.dev_mode);
+         this.tankmateDescription.visible = !hasEnabled;
+         if(!hasEnabled)
+         {
+            this.tankmateDescription.text = data.devDescription;
+         }
+         this.setPanelButtonLabel(this.tankmateOnlinePreview, data.onlinePreviewLabel);
+         this.setPanelButtonLabel(this.tankmateOfflinePreview, data.offlinePreviewLabel);
+         this.tankmateWelcome.data = this.settingsLink(data, TANKMATE_LINK);
+         this.setPanelButtonLabel(this.tankmateWelcome, data.welcomeLabel);
          this.tankmateKey.selected = this.tankmateCapture;
          this.tankmateKey.label = this.tankmateState.shortcutLabel;
          this.tankmateKey.validateNow();
@@ -519,16 +572,23 @@
          if(!this.tankmateSync)
          {
             this.tankmateCapture = Boolean(this.tankmateKey.selected);
-            onSettingsChangeS(TANKMATE_LINK, {action:this.tankmateCapture ? "capture" : "cancel_capture"});
+            onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK), {action:this.tankmateCapture ? "capture" : "cancel_capture"});
          }
       }
 
-      private function onTankmateDeveloper(event:Event) : void
+      private function onTankmateEnabled(event:Event) : void
       {
          if(!this.tankmateSync)
          {
-            onSettingsChangeS(TANKMATE_LINK, {action:"dev_mode", value:Boolean(this.tankmateDeveloper.selected)});
+            onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK),
+               {action:this.tankmateState.enabledLabel ? "enabled" : "dev_mode", value:Boolean(this.tankmateEnabled.selected)});
          }
+      }
+
+      private function onTankmatePreview(event:ButtonEvent) : void
+      {
+         onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK),
+            {action:"preview_banner", online:event.currentTarget == this.tankmateOnlinePreview});
       }
 
       private function onTankmateInput(event:Event) : void
@@ -540,7 +600,7 @@
             var details:Object = Object(event).details;
             if(details.value == "keyDown")
             {
-               onSettingsChangeS(TANKMATE_LINK, {action:"key", code:Number(details.code)});
+               onSettingsChangeS(this.settingsLink(this.tankmateState, TANKMATE_LINK), {action:"key", code:Number(details.code)});
             }
          }
       }
@@ -576,17 +636,25 @@
          if(this.tankmatePane != null)
          {
             this.tankmateKey.removeEventListener(Event.SELECT, this.onTankmateCapture);
-            this.tankmateDeveloper.removeEventListener(Event.SELECT, this.onTankmateDeveloper);
+            this.tankmateEnabled.removeEventListener(Event.SELECT, this.onTankmateEnabled);
             this.tankmateKey.dispose();
-            this.tankmateDeveloper.dispose();
+            this.tankmateEnabled.dispose();
+            this.frontlineEnabled.removeEventListener(Event.SELECT, this.onFrontlineEnabled);
+            this.frontlineEnabled.dispose();
+            this.tankmateOnlinePreview.removeEventListener(ButtonEvent.CLICK, this.onTankmatePreview);
+            this.tankmateOfflinePreview.removeEventListener(ButtonEvent.CLICK, this.onTankmatePreview);
+            this.tankmateOnlinePreview.dispose();
+            this.tankmateOfflinePreview.dispose();
             this.wwiiFactsEnabled.removeEventListener(Event.SELECT, this.onWwiiFactsEnabled);
             this.wwiiFactsEnabled.dispose();
             this.wwiiFactsSize.removeEventListener(ListEvent.INDEX_CHANGE, this.onWwiiFactsSize);
             this.wwiiFactsSize.dispose();
             this.tankmateWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
             this.frontlineWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
+            this.wwiiFactsWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
             this.tankmateWelcome.dispose();
             this.frontlineWelcome.dispose();
+            this.wwiiFactsWelcome.dispose();
             this.frontlineDistance.removeEventListener(ListEvent.INDEX_CHANGE, this.onFrontlineChoice);
             this.frontlineStyle.removeEventListener(ListEvent.INDEX_CHANGE, this.onFrontlineChoice);
             this.frontlineDistance.dispose();

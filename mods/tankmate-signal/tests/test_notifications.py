@@ -40,7 +40,7 @@ def load_mod(test_alert=False):
     stub("gui.Scaleform.genConsts.PLAYERS_PANEL_STATE", PLAYERS_PANEL_STATE=Mock())
     stub("gui.Scaleform.Waiting", Waiting=Mock())
     stub("gui.shared.personality", ServicesLocator=Mock())
-    stub("gui.shared.utils", flashObject2Dict=lambda value: value)
+    stub("gui.shared.utils", flashObject2Dict=lambda value: value, getPlayerName=Mock(), getPlayerDatabaseID=Mock())
     stub("gui.shared.utils.key_mapping", getBigworldKey=lambda code: {84: 20, 8: 14, 27: 27}.get(code, code))
     stub("gui.SystemMessages", pushMessage=Mock(), SM_TYPE=Mock())
     stub("helpers", getClientLanguage=Mock(return_value="en"),
@@ -132,6 +132,22 @@ class PresenceTests(unittest.TestCase):
         self.presence.users_storage.getList.return_value = [contact("Alice", True)]
         self.initialize_roster(5)
         self.assertFalse(self.presence.pending)
+
+    def test_disabling_discards_pending_updates_and_reenable_takes_a_silent_snapshot(self):
+        self.mod._roster_received = True
+        self.initialize_roster(0)
+        self.mod._on_status_updated(contact("Alice", True))
+        self.assertTrue(self.presence.pending)
+        self.mod._set_enabled(False)
+        self.assertFalse(self.presence.pending)
+        self.mod._on_status_updated(contact("Alice", False))
+        self.assertFalse(self.presence.pending)
+        self.presence.users_storage.getList.return_value = [contact("Alice", True)]
+        self.mod._set_enabled(True)
+        self.presence.initialize(self.mod._ROSTER_QUIET_TIME)
+        self.assertFalse(self.presence.pending)
+        self.mod._on_status_updated(contact("Alice", False))
+        self.assertEqual(list(self.presence.pending.values()), [("Alice", False)])
 
     def test_visible_updates_keep_latest_change_per_friend_in_order(self):
         self.initialize_roster(0)
@@ -251,27 +267,6 @@ class NotificationTests(unittest.TestCase):
             "Alice", True, "battle", 0.0, position, "left-team-panel", friend_key
         )
 
-    def test_hotkey_shows_offline_friend_with_whisper_target_once(self):
-        self.configure()
-        self.mod._dev_mode = True
-        self.mod._visible_scene.return_value = "battle"
-        position = (-0.95, 0.0, 0.0)
-        self.mod._battle_popup_anchor.return_value = (position, "left-team-panel")
-        self.mod._presence.users_storage.getList.return_value = [
-            battle_contact("Sauzer_"), contact("Sauzer_", False)
-        ]
-        self.window.isKeyDown = lambda key: key == self.mod.Keys.KEY_LCONTROL
-        event = SimpleNamespace(key=self.mod.Keys.KEY_F9, isKeyDown=lambda: True)
-
-        self.assertTrue(self.mod._handle_key_event(event))
-        self.tick()
-        self.assertTrue(self.mod._handle_key_event(event))
-        self.tick()
-
-        self.mod._show_notification.assert_called_once_with(
-            "Sauzer_", True, "battle", 0.0, position, "left-team-panel", ("Sauzer_", "xmpp")
-        )
-
     def test_popup_reads_real_clan_tag_from_contact(self):
         mod, _ = load_mod()
         mod._presence.users_storage.getUser.return_value = contact("Sauzer_", True, clan="TAG")
@@ -281,23 +276,6 @@ class NotificationTests(unittest.TestCase):
         mod._show_notification("Sauzer_", True, "hangar", 0, (0, 0, 0), "hangar", (42, "shared"))
 
         mod.NotificationPlate.assert_called_once_with("Sauzer_", True, 0, (42, "shared"), "TAG")
-
-    def test_online_and_offline_test_hotkeys_queue_distinct_popups(self):
-        self.configure()
-        self.mod._dev_mode = True
-        self.mod._visible_scene.return_value = "hangar"
-        self.mod._presence.users_storage.getList.return_value = [contact("Sauzer_", True)]
-        self.window.isKeyDown = lambda key: key == self.mod.Keys.KEY_LCONTROL
-        for key in (self.mod.Keys.KEY_F9, self.mod.Keys.KEY_F10):
-            down = SimpleNamespace(key=key, isKeyDown=lambda: True)
-            self.assertTrue(self.mod._handle_key_event(down))
-            self.assertTrue(self.mod._handle_key_event(down))
-            self.assertTrue(self.mod._handle_key_event(SimpleNamespace(key=key, isKeyDown=lambda: False)))
-
-        self.tick()
-
-        self.assertEqual([call.args[1] for call in self.mod._show_notification.call_args_list], [True, False])
-
 
 class WhisperTests(unittest.TestCase):
     def setUp(self):
@@ -370,7 +348,7 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(set(catalog), set(languages))
         required = {"ready", "sent", "retry", "pending", "unavailable", "message", "message_hangar",
                     "settings_hotkey", "settings_disabled", "settings_invalid", "settings_save_error",
-                    "settings_dev_mode", "settings_dev_description", "settings_mods", "settings_show_welcome",
+                    "settings_enabled", "settings_online_preview", "settings_offline_preview", "settings_mods", "settings_show_welcome",
                     "sample_notification"}
         for language, strings in catalog.items():
             with self.subTest(language=language):
@@ -441,12 +419,6 @@ class WhisperInputTests(unittest.TestCase):
         self.original.assert_called_once_with(event)
         self.popup.whisper_action.handleMouseClickEvent.assert_not_called()
 
-    def test_name_lookup_connects_visible_test_button_to_exact_recipient(self):
-        self.popup.whisper_action.friend_key = (None, None)
-        lookup = self.mod.TestFriendLookup()
-        lookup.onSearchComplete([contact("Sauzer_other", False), contact("Sauzer_", False)])
-        self.assertEqual(self.popup.whisper_action.friend_key, ("Sauzer_", "xmpp"))
-
     def test_send_shortcut_targets_latest_visible_popup_once_while_held(self):
         self.mod._load_settings = Mock()
         self.mod._whisper_hotkey = (20, {"CTRL"})
@@ -463,14 +435,15 @@ class WhisperInputTests(unittest.TestCase):
         latest.whisper_action.handleMouseClickEvent.assert_called_once_with(latest.whisper)
         self.popup.whisper_action.handleMouseClickEvent.assert_not_called()
 
-    def test_test_shortcuts_require_dev_mode(self):
+    def test_disabled_mod_passes_the_whisper_hotkey_to_the_game(self):
+        popup = SimpleNamespace(whisper=Mock(), whisper_action=Mock(), paused_at=None, expires_at=5.0)
+        self.mod._visible_popups.append(popup)
+        self.mod._enabled = False
         self.mod.BigWorld.isKeyDown = lambda key: key == self.mod.Keys.KEY_LCONTROL
-        event = SimpleNamespace(key=self.mod.Keys.KEY_F9, isKeyDown=lambda: True)
-        self.assertFalse(self.mod._handle_key_event(event))
-        self.assertFalse(self.mod._test_friend_pending)
-        self.mod._dev_mode = True
-        self.assertTrue(self.mod._handle_key_event(event))
-        self.assertEqual(list(self.mod._test_friend_pending), [True])
+        event = SimpleNamespace(key=self.mod.Keys.KEY_T, isKeyDown=lambda: True)
+        self.mod._handle_key_event(event)
+        self.mod._original_handle_key_event.assert_called_once_with(event)
+        popup.whisper_action.handleMouseClickEvent.assert_not_called()
 
     def test_send_shortcut_does_not_target_expired_popup(self):
         self.mod._whisper_hotkey = (20, {"CTRL"})
@@ -483,8 +456,8 @@ class WhisperInputTests(unittest.TestCase):
         self.popup.whisper_action.handleMouseClickEvent.assert_not_called()
 
     def test_configured_shortcut_and_invalid_config_fallback(self):
-        for setting, expected in (("ALT+T", (20, {"ALT"})), ("CTRL+F9", (20, {"CTRL"})),
-                                  ("CTRL+F10", (20, {"CTRL"})), ("CTRL+F8", (119, {"CTRL"})),
+        for setting, expected in (("ALT+T", (20, {"ALT"})), ("CTRL+F9", (120, {"CTRL"})),
+                                  ("CTRL+F10", (121, {"CTRL"})), ("CTRL+F8", (119, {"CTRL"})),
                                   ("CTRL+CTRL+T", (20, {"CTRL"})), (None, (20, {"CTRL"}))):
             with self.subTest(setting=setting):
                 with patch("builtins.open", mock_open(read_data=json.dumps({"whisper_hotkey": setting}))):

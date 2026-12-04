@@ -4,7 +4,7 @@ import json
 import os
 import traceback
 import weakref
-from collections import OrderedDict, deque
+from collections import OrderedDict
 
 import BattleReplay
 import BigWorld
@@ -20,6 +20,7 @@ from gui.Scaleform.daapi.view.battle.shared.page import SharedPage
 from gui.Scaleform.genConsts.PLAYERS_PANEL_STATE import PLAYERS_PANEL_STATE
 from gui.Scaleform.Waiting import Waiting
 from gui.shared.personality import ServicesLocator
+from gui.shared.utils import getPlayerDatabaseID, getPlayerName
 from gui.shared.utils.key_mapping import getBigworldKey
 from gui import SystemMessages
 from helpers import dependency, getClientLanguage
@@ -27,10 +28,8 @@ from helpers.gui_utils import setPixMode
 from messenger.m_constants import PROTO_TYPE, USER_ACTION_ID, USER_TAG
 from messenger.proto import proto_getter
 from messenger.proto.events import g_messengerEvents
-from messenger.proto.interfaces import ISearchHandler
 from messenger.proto.shared_find_criteria import FriendsFindCriteria
 from messenger.proto.xmpp.jid import makeContactJID
-from messenger.proto.xmpp.xmpp_search_processors import SearchUsersProcessor
 from messenger.storage import MessengerStorageDescriptor, UsersStorage
 from skeletons.gui.app_loader import ApplicationStateID, GuiGlobalSpaceID
 from skeletons.gui.game_control import IGameSessionController
@@ -67,8 +66,6 @@ _MODIFIER_KEYS = {
     'ALT': (Keys.KEY_LALT, Keys.KEY_RALT),
     'SHIFT': (Keys.KEY_LSHIFT, Keys.KEY_RSHIFT),
 }
-_TEST_FRIEND_NAME = 'Sauzer_'
-_TEST_HOTKEYS = {Keys.KEY_F9: True, Keys.KEY_F10: False}
 _battle_page_ref = None
 _original_register_component = None
 _callback = None
@@ -77,17 +74,16 @@ _scene = None
 _test_notification_pending = _SHOW_TEST_NOTIFICATION
 _original_handle_key_event = None
 _pressed_whisper = None
-_test_hotkey_down = set()
-_test_friend_pending = deque()
-_test_friend_lookup = None
+_preview_popup = None
+_roster_received = False
 _whisper_catalog = None
 _welcome_catalog = None
 _whisper_hotkey = None
 _whisper_hotkey_label = 'Ctrl+T'
 _whisper_hotkey_down = False
-_MODS_SETTINGS_LINK = 'tankmate.signal'
+_MODS_SETTINGS_LINK = 'battle.0-tankmate-settings'
 _SETTINGS_UI = 'tankmateSettings.swf'
-_dev_mode = False
+_enabled = True
 _settings_open = False
 _welcome_read = False
 _ui = None
@@ -165,39 +161,11 @@ _presence = FriendPresence()
 _xmpp = proto_getter(PROTO_TYPE.XMPP)
 
 
-class TestFriendLookup(ISearchHandler):
-    def __init__(self):
-        self.processor = SearchUsersProcessor()
-        self.processor.addHandler(self)
-
-    def onSearchComplete(self, users):
-        for user in users:
-            if user.getName().lower() == _TEST_FRIEND_NAME.lower():
-                for popup in _visible_popups:
-                    if popup.whisper_action is not None and popup.whisper_action.friend_key == (None, None):
-                        popup.whisper_action.friend_key = user.getStorageKey()
-                        popup.whisper_action.state = 'ready'
-                _log('test whisper recipient resolved')
-                return
-        _log('test whisper recipient not found: ' + _TEST_FRIEND_NAME)
-        self._mark_unavailable()
-
-    def onSearchFailed(self, reason):
-        _log('test whisper recipient lookup failed: %s' % reason)
-        self._mark_unavailable()
-
-    @staticmethod
-    def _mark_unavailable():
-        for popup in _visible_popups:
-            if popup.whisper_action is not None and popup.whisper_action.friend_key == (None, None):
-                popup.whisper_action.state = 'unavailable'
-
-
 class WhisperButton(object):
     def __init__(self, friend_key):
         self.friend_key = friend_key
         self.used = False
-        self.state = 'pending' if friend_key == (None, None) else 'ready'
+        self.state = 'ready'
 
     def handleMouseClickEvent(self, component, _position=None):
         if not self.used and self.state not in ('pending', 'unavailable'):
@@ -213,13 +181,10 @@ class WhisperButton(object):
         return True
 
     def _send_whisper(self):
-        if (not BigWorld.isWindowVisible() or _visible_scene() not in ('hangar', 'battle')
+        if (not _enabled or not BigWorld.isWindowVisible() or _visible_scene() not in ('hangar', 'battle')
                 or BattleReplay.isPlaying()):
             return False
         db_id, scope = self.friend_key
-        if db_id is None:
-            _log('whisper skipped: recipient lookup has not completed')
-            return False
         user = _presence.users_storage.getUser(db_id, PROTO_TYPE.XMPP, scope)
         if user is None:
             _log('whisper skipped: friend unavailable')
@@ -287,15 +252,15 @@ def _whisper_texture(state, hovered=False):
 
 
 def _load_settings():
-    global _dev_mode, _welcome_read
-    _dev_mode = False
+    global _enabled, _welcome_read
+    _enabled = True
     _welcome_read = False
     shortcut = _DEFAULT_WHISPER_HOTKEY
     try:
         with open(_CONFIG_PATH, 'rb') as settings_file:
             settings = json.load(settings_file)
             shortcut = settings.get('whisper_hotkey', shortcut)
-            _dev_mode = settings.get('dev_mode', False) is True
+            _enabled = settings.get('enabled', True) is not False
             _welcome_read = settings.get('welcome_read', False) is True
     except IOError:
         pass
@@ -313,9 +278,8 @@ def _parse_whisper_hotkey(shortcut):
     modifiers, key_name = parts[:-1], parts[-1]
     if (not key_name or any(item not in _MODIFIER_KEYS for item in modifiers)
             or len(set(modifiers)) != len(modifiers)
-            or not key_name.replace('_', '').isalnum()
-            or (key_name in ('F9', 'F10') and set(modifiers) == {'CTRL'})):
-        raise ValueError('invalid or reserved shortcut')
+            or not key_name.replace('_', '').isalnum()):
+        raise ValueError('invalid shortcut')
     key = getattr(Keys, 'KEY_' + key_name)
     excluded = set(value for pair in _MODIFIER_KEYS.values() for value in pair)
     excluded.update(getattr(Keys, name, None) for name in (
@@ -336,8 +300,8 @@ def _set_whisper_hotkey(shortcut):
     return True
 
 
-def _save_settings(shortcut, dev_mode):
-    _save_config({'whisper_hotkey': shortcut, 'dev_mode': dev_mode})
+def _save_settings(shortcut, enabled):
+    _save_config({'whisper_hotkey': shortcut, 'enabled': enabled})
 
 
 def _save_config(updates):
@@ -416,12 +380,13 @@ def _on_settings_opened():
     _settings_open = True
     _pressed_whisper = None
     _whisper_hotkey_down = False
-    _hide_popups()
+    _hide_popups(stop_sound=True)
 
 
 def _on_settings_closed():
     global _settings_open
     _settings_open = False
+    _hide_preview()
 
 
 def _make_settings_panel(window):
@@ -438,10 +403,14 @@ def _register_ui():
         from gui.mods.tankmate_mod_ui import owner
         _ui = owner()
         _ui.settings.register(_MODS_SETTINGS_LINK, _SETTINGS_UI, _make_settings_panel)
-        _ui.welcomes.register('tankmate', 20, 'tankmateWelcome.swf', lambda: _welcome_read,
-                              _acknowledge_welcome, _welcome_payload)
+        _register_welcome()
     except (ImportError, AttributeError):
         _log('native Mods UI unavailable; using JSON configuration')
+
+
+def _register_welcome():
+    _ui.welcomes.register('tankmate', 20, 'tankmateWelcome.swf', lambda: not _enabled or _welcome_read,
+                          _acknowledge_welcome, _welcome_payload)
 
 
 class ModsSettings(object):
@@ -451,13 +420,13 @@ class ModsSettings(object):
         self.window = window
         self.welcome_available = welcome_available
         self.shortcut = self.saved_shortcut = _whisper_hotkey_label
-        self.dev_mode = self.saved_dev_mode = _dev_mode
+        self.enabled = self.saved_enabled = _enabled
         self.capturing = False
         self.error = False
 
     @property
     def dirty(self):
-        return self.shortcut != self.saved_shortcut or self.dev_mode != self.saved_dev_mode
+        return self.shortcut != self.saved_shortcut or self.enabled != self.saved_enabled
 
     def stage(self, shortcut):
         try:
@@ -470,13 +439,12 @@ class ModsSettings(object):
         return True
 
     def apply(self):
-        global _dev_mode
         self.capturing = False
         if not self.dirty:
             self.sync_ui()
             return True
         try:
-            _save_settings(self.shortcut, self.dev_mode)
+            _save_settings(self.shortcut, self.enabled)
         except (IOError, OSError):
             self.error = 'save'
             _log('could not save mod settings')
@@ -484,11 +452,8 @@ class ModsSettings(object):
             self.sync_ui()
             return False
         _set_whisper_hotkey(self.shortcut)
-        _dev_mode = self.dev_mode
-        if not _dev_mode:
-            _test_friend_pending.clear()
-            _test_hotkey_down.clear()
-        self.saved_shortcut, self.saved_dev_mode = self.shortcut, self.dev_mode
+        _set_enabled(self.enabled)
+        self.saved_shortcut, self.saved_enabled = self.shortcut, self.enabled
         self.error = False
         self.sync_ui()
         return True
@@ -506,13 +471,17 @@ class ModsSettings(object):
             'hotkeyLabel': strings['settings_hotkey'], 'shortcutLabel': caption,
             'modsLabel': strings['settings_mods'],
             'welcomeLabel': strings['settings_show_welcome'] if self.welcome_available else '',
-            'devLabel': strings['settings_dev_mode'], 'devDescription': strings['settings_dev_description'],
-            'dev_mode': self.dev_mode, 'capturing': self.capturing, 'dirty': self.dirty})
+            'enabledLabel': strings['settings_enabled'], 'enabled': self.enabled,
+            'onlinePreviewLabel': strings['settings_online_preview'],
+            'offlinePreviewLabel': strings['settings_offline_preview'], 'settingsLink': _MODS_SETTINGS_LINK,
+            'capturing': self.capturing, 'dirty': self.dirty})
 
     def on_change(self, value):
         action = value.get('action')
-        if action == 'dev_mode' and isinstance(value.get('value'), bool):
-            self.dev_mode = value['value']
+        if action == 'enabled' and isinstance(value.get('value'), bool):
+            self.enabled = value['value']
+        elif action == 'preview_banner' and isinstance(value.get('online'), bool):
+            _show_preview(value['online'])
         elif action == 'capture':
             self.capturing = True
             self.error = False
@@ -537,7 +506,7 @@ class ModsSettings(object):
 
 
 class NotificationPlate(object):
-    def __init__(self, name, online, shown_at, whisper_to=None, clan_tag=''):
+    def __init__(self, name, online, shown_at, whisper_to=None, clan_tag='', preview=False):
         screen_width, screen_height = GUI.screenResolution()
         self.scale = max(0.75, min(screen_height / 1080.0, 1.75))
         self.frame_time = shown_at
@@ -583,9 +552,10 @@ class NotificationPlate(object):
         self.whisper_action = None
         self.whisper_bounds = None
         self.whisper_width = self.whisper_height = 0
-        if whisper_to is not None:
-            self.whisper_action = WhisperButton(whisper_to)
-            self.whisper = GUI.Simple(_whisper_texture(self.whisper_action.state))
+        if whisper_to is not None or (preview and online):
+            if whisper_to is not None:
+                self.whisper_action = WhisperButton(whisper_to)
+            self.whisper = GUI.Simple(_whisper_texture('ready'))
             self._set_pixel_layout(self.whisper)
             self.whisper.materialFX = GUI.Simple.eMaterialFX.BLEND
             self.whisper_width = round(_WHISPER_WIDTH * self.scale)
@@ -675,7 +645,7 @@ class NotificationPlate(object):
     def update_position(self, position, now, stack_offset):
         frame_delta = max(0.0, now - self.frame_time)
         self.frame_time = now
-        if self.whisper is not None:
+        if self.whisper_action is not None:
             hovered = _whisper_under_cursor() is self
             self.whisper.textureName = _whisper_texture(self.whisper_action.state, hovered)
             self.whisper_hint.visible = bool(_whisper_hotkey_label) and self.whisper_action.state in ('ready', 'retry')
@@ -700,6 +670,9 @@ class NotificationPlate(object):
             return
         self.hide()
         self.paused_at = now
+        self.stop_sound()
+
+    def stop_sound(self):
         if self.sound is not None:
             try:
                 self.sound.stop()
@@ -742,8 +715,8 @@ def _whisper_under_cursor():
 
 
 def _handle_key_event(event):
-    global _pressed_whisper, _test_hotkey_down, _test_friend_pending, _whisper_hotkey_down
-    if _settings_open:
+    global _pressed_whisper, _whisper_hotkey_down
+    if _settings_open or not _enabled:
         return _original_handle_key_event(event)
     if _whisper_hotkey is not None and event.key == _whisper_hotkey[0]:
         if not event.isKeyDown():
@@ -765,20 +738,6 @@ def _handle_key_event(event):
                         popup.whisper_action.handleMouseClickEvent(popup.whisper)
                         popup.expires_at = max(popup.expires_at, now + 2.0)
                         return True
-    if _dev_mode and event.key in _TEST_HOTKEYS:
-        if not event.isKeyDown():
-            was_down = event.key in _test_hotkey_down
-            _test_hotkey_down.discard(event.key)
-            if was_down:
-                return True
-        elif event.key in _test_hotkey_down:
-            return True
-        elif ((BigWorld.isKeyDown(Keys.KEY_LCONTROL) or BigWorld.isKeyDown(Keys.KEY_RCONTROL))
-              and not any(BigWorld.isKeyDown(key) for name in ('ALT', 'SHIFT') for key in _MODIFIER_KEYS[name])):
-            _test_hotkey_down.add(event.key)
-            _test_friend_pending.append(_TEST_HOTKEYS[event.key])
-            _log('test popup requested for ' + _TEST_FRIEND_NAME)
-            return True
     if event.key == Keys.KEY_LEFTMOUSE:
         try:
             if event.isKeyDown():
@@ -818,6 +777,8 @@ def _visible_scene():
 
 
 def _on_status_updated(user):
+    if not _enabled:
+        return
     try:
         _presence.update(user, BigWorld.time())
     except Exception:
@@ -826,12 +787,15 @@ def _on_status_updated(user):
 
 
 def _on_roster_loaded(tags):
+    global _roster_received
     if USER_TAG.FRIEND in tags:
-        _presence.roster_loaded(BigWorld.time())
+        _roster_received = True
+        if _enabled:
+            _presence.roster_loaded(BigWorld.time())
 
 
 def _on_membership_changed(action, user, *unused):
-    if user is not None:
+    if _enabled and user is not None:
         _presence.update_membership(action, user)
 
 
@@ -849,12 +813,13 @@ def _on_plugin_connected(proto_type, *unused):
 
 
 def _on_disconnected(*unused):
-    global _test_hotkey_down, _test_friend_pending, _whisper_hotkey_down
-    _test_hotkey_down.clear()
-    _test_friend_pending.clear()
+    global _roster_received, _pressed_whisper, _whisper_hotkey_down
+    _roster_received = False
+    _pressed_whisper = None
     _whisper_hotkey_down = False
     _presence.reset()
-    _hide_popups()
+    _hide_popups(stop_sound=True)
+    _hide_preview()
 
 
 def _on_plugin_disconnected(proto_type, *unused):
@@ -862,13 +827,17 @@ def _on_plugin_disconnected(proto_type, *unused):
         _on_disconnected()
 
 
-def _hide_popups():
+def _hide_popups(stop_sound=False):
     while _visible_popups:
-        _visible_popups.pop().hide()
+        popup = _visible_popups.pop()
+        if stop_sound:
+            popup.stop_sound()
+        popup.hide()
 
 
 def _on_gui_space_left(_space_id):
     _hide_popups()
+    _hide_preview()
 
 
 def _register_battle_component(page, component, alias):
@@ -939,14 +908,53 @@ def _battle_popup_anchor():
     return _BATTLE_FALLBACK_POSITION, 'screen'
 
 
+def _clan_tag(user):
+    return (getattr(user.getClanInfo(), 'abbrev', '') or '') if user is not None else ''
+
+
+def _show_preview(online):
+    global _preview_popup
+    if not _settings_open or not BigWorld.isWindowVisible():
+        return
+    name = getPlayerName()
+    if not name:
+        return
+    db_id = getPlayerDatabaseID()
+    user = _presence.users_storage.getUser(db_id) if db_id else None
+    _hide_preview()
+    popup = NotificationPlate(name, online, BigWorld.time(), clan_tag=_clan_tag(user), preview=True)
+    popup.move(_HANGAR_POSITION, 0.0)
+    popup.show()
+    _preview_popup = popup
+
+
+def _hide_preview():
+    global _preview_popup
+    if _preview_popup is not None:
+        popup, _preview_popup = _preview_popup, None
+        popup.hide()
+
+
+def _update_preview(now):
+    popup = _preview_popup
+    if popup is None:
+        return
+    if not BigWorld.isWindowVisible():
+        popup.pause(now)
+        return
+    popup.resume(now)
+    if now >= popup.expires_at:
+        _hide_preview()
+        return
+    popup.update_position(_HANGAR_POSITION, now, 0.0)
+
+
 def _show_notification(name, online, scene, now, position, anchor, friend_key=None):
     whisper_to = friend_key if online and not BattleReplay.isPlaying() else None
     clan_tag = ''
-    if friend_key is not None and friend_key[0] is not None:
+    if friend_key is not None:
         user = _presence.users_storage.getUser(friend_key[0], PROTO_TYPE.XMPP, friend_key[1])
-        if user is not None:
-            info = user.getClanInfo()
-            clan_tag = getattr(info, 'abbrev', '') or ''
+        clan_tag = _clan_tag(user)
     popup = NotificationPlate(name, online, now, whisper_to, clan_tag)
     popup.move(position, 0.0)
     popup.show()
@@ -986,10 +994,13 @@ def _layout_notifications(scene, position, now):
 
 
 def _tick():
-    global _callback, _scene, _test_notification_pending, _test_friend_pending, _test_friend_lookup
+    global _callback, _scene, _test_notification_pending
     try:
-        scene = _visible_scene()
         now = BigWorld.time()
+        _update_preview(now)
+        if not _enabled:
+            return
+        scene = _visible_scene()
         if scene in ('hangar', 'battle'):
             _presence.initialize(now)
         if scene != _scene:
@@ -1009,27 +1020,12 @@ def _tick():
                 popup.hide()
                 _visible_popups.remove(popup)
         if scene in ('hangar', 'battle') and (
-                _visible_popups or _presence.pending or _test_notification_pending or _test_friend_pending):
+                _visible_popups or _presence.pending or _test_notification_pending):
             position, anchor = (_battle_popup_anchor() if scene == 'battle'
                                 else (_HANGAR_POSITION, 'hangar'))
             if position is None:
                 _hide_popups()
             else:
-                while _test_friend_pending and len(_visible_popups) < _STACK_LIMIT:
-                    test_online = _test_friend_pending[0]
-                    friend_key = None
-                    for user in _presence.friends():
-                        if user.getName().lower() == _TEST_FRIEND_NAME.lower():
-                            friend_key = user.getStorageKey()
-                            break
-                    _show_notification(_TEST_FRIEND_NAME, test_online, scene, now, position, anchor,
-                                       friend_key if friend_key is not None else (None, None))
-                    _test_friend_pending.popleft()
-                    if friend_key is None and test_online:
-                        if _test_friend_lookup is None:
-                            _test_friend_lookup = TestFriendLookup()
-                        _test_friend_lookup.processor.find(_TEST_FRIEND_NAME)
-                        _log('looking up test whisper recipient by name')
                 while len(_visible_popups) < _STACK_LIMIT and _presence.pending:
                     (friend_key, _), (name, online) = _presence.pending.popitem(last=False)
                     _show_notification(name, online, scene, now, position, anchor, friend_key)
@@ -1041,7 +1037,7 @@ def _tick():
         _log('display check failed')
         traceback.print_exc()
     finally:
-        delay = 0.05 if _settings_open else 0.5
+        delay = 1.0 / 60.0 if _preview_popup is not None else (0.05 if _settings_open else 0.5)
         if _visible_popups:
             now = BigWorld.time()
             for popup in _visible_popups:
@@ -1057,19 +1053,54 @@ def _tick():
         _callback = BigWorld.callback(delay, _tick)
 
 
-def init():
-    global _callback, _original_register_component, _original_handle_key_event, _uninstall_battle_pm
-    _load_settings()
+def _install_battle_pm():
+    global _uninstall_battle_pm
+    if _uninstall_battle_pm is not None:
+        return
     try:
         from gui.mods import tankmate_battle_pm
     except ImportError:
-        tankmate_battle_pm = None
-    if tankmate_battle_pm is not None:
-        try:
-            _uninstall_battle_pm = tankmate_battle_pm.install(_xmpp.get, BattleReplay.isPlaying, _log)
-        except Exception:
-            _log('could not initialize battle private messaging')
-            traceback.print_exc()
+        return
+    try:
+        page = _battle_page_ref() if _battle_page_ref is not None else None
+        view = page.getComponent('battleMessenger') if page is not None else None
+        _uninstall_battle_pm = tankmate_battle_pm.install(_xmpp.get, BattleReplay.isPlaying, _log, view)
+    except Exception:
+        _log('could not initialize battle private messaging')
+        traceback.print_exc()
+
+
+def _remove_battle_pm():
+    global _uninstall_battle_pm
+    if _uninstall_battle_pm is not None:
+        uninstall, _uninstall_battle_pm = _uninstall_battle_pm, None
+        uninstall()
+
+
+def _set_enabled(enabled):
+    global _enabled, _pressed_whisper, _whisper_hotkey_down
+    if _enabled == enabled:
+        return
+    _enabled = enabled
+    _pressed_whisper = None
+    _whisper_hotkey_down = False
+    _presence.reset()
+    if enabled:
+        if _roster_received:
+            _presence.roster_loaded(BigWorld.time())
+        _install_battle_pm()
+        if _ui is not None:
+            _register_welcome()
+    else:
+        _hide_popups(stop_sound=True)
+        _remove_battle_pm()
+
+
+def init():
+    global _callback, _original_register_component, _original_handle_key_event
+    _load_settings()
+    if _enabled:
+        _install_battle_pm()
     _original_handle_key_event = game.handleKeyEvent
     game.handleKeyEvent = _handle_key_event
     _original_register_component = SharedPage._onRegisterFlashComponent
@@ -1086,18 +1117,12 @@ def init():
 
 def fini():
     global _ui
-    global _battle_page_ref, _callback, _scene, _pressed_whisper, _test_friend_lookup, _uninstall_battle_pm
-    if _uninstall_battle_pm is not None:
-        _uninstall_battle_pm()
-        _uninstall_battle_pm = None
+    global _battle_page_ref, _callback, _scene, _pressed_whisper
+    _remove_battle_pm()
     if _ui is not None:
         _ui.welcomes.unregister('tankmate')
         _ui.settings.unregister(_MODS_SETTINGS_LINK)
         _ui = None
-    if _test_friend_lookup is not None:
-        _test_friend_lookup.processor.removeHandler(_test_friend_lookup)
-        _test_friend_lookup.processor.fini()
-        _test_friend_lookup = None
     if game.handleKeyEvent is _handle_key_event:
         game.handleKeyEvent = _original_handle_key_event
     _pressed_whisper = None

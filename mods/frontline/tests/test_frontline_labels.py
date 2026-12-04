@@ -18,7 +18,7 @@ class FrontlineLabelsTests(unittest.TestCase):
         supported = json.loads(common.read_text(encoding='utf-8'))
         self.assertEqual(set(self.catalog), set(supported))
         expected = set('intro battleValue checkDistance lineStyle angular smooth saveError distanceFormat '
-                       'modsLabel gotIt showWelcome legendCurrent legendLastKnown legendOpening legendOutline'.split())
+                       'enabledLabel modsLabel gotIt showWelcome legendCurrent legendLastKnown legendOpening legendOutline'.split())
         for language, labels in self.catalog.items():
             with self.subTest(language=language):
                 self.assertEqual(set(labels), expected)

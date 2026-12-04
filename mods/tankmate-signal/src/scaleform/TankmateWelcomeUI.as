@@ -151,6 +151,13 @@
          this.welcomeContent.graphics.beginFill(0, 0);
          this.welcomeContent.graphics.drawRect(0, 0, DESIGN_WIDTH, 820);
          this.welcomeContent.graphics.endFill();
+         if(data.factSample != null)
+         {
+            this.buildFactPreview(data);
+            invalidateLayout();
+            updateStage(App.appWidth, App.appHeight);
+            return;
+         }
          if(data.mapImage != null)
          {
             this.buildFrontlinePreview(data);
@@ -284,6 +291,29 @@
             {
                onWindowCloseS();
             }
+         }
+      }
+
+      private function buildFactPreview(data:Object) : void
+      {
+         this.welcomeContent.graphics.beginFill(0x666342, 0.16);
+         this.welcomeContent.graphics.drawRect(0, 0, DESIGN_WIDTH, 290);
+         this.welcomeContent.graphics.endFill();
+         this.welcomeContent.graphics.lineStyle(1, 0xC7B78E, 0.6);
+         this.welcomeContent.graphics.moveTo(48, 290);
+         this.welcomeContent.graphics.lineTo(1712, 290);
+
+         this.welcomeText(data.title, 72, 48, 1616, 112, 88, true);
+         this.welcomeText(data.intro, 76, 158, 1608, 118, 39);
+         this.welcomeText(data.details, 76, 344, 1608, 150, 40);
+         if(String(data.factSample).length > 0)
+         {
+            this.welcomeText(data.sampleLabel, 76, 530, 1608, 70, 42, true);
+            this.welcomeImage("gui/maps/icons/wwii-facts/card-shade.png", 60, 586, 1640, 179);
+            var sample:TextField = this.welcomeText(data.factSample, 112, 612, 1536, 145, 40);
+            var format:TextFormat = sample.defaultTextFormat;
+            format.align = "center";
+            sample.setTextFormat(format);
          }
       }
 

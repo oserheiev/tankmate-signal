@@ -46,6 +46,8 @@ class BattleFact(object):
         self.card = None
         self.fact_id = None
         self.counted = False
+        self.enabled = None
+        self.replay_sample = False
 
     def schedule(self, delay=0.1):
         self.callback = BigWorld.callback(delay, self.tick)
@@ -56,6 +58,14 @@ class BattleFact(object):
             self.callback = None
         if self.card is not None:
             self.card.hide()
+
+    def set_enabled(self, enabled):
+        was_disabled = self.enabled is False
+        self.enabled = enabled
+        if not enabled:
+            self.stop()
+        elif was_disabled:
+            self.schedule()
 
     def tick(self):
         self.callback = None
@@ -89,10 +99,13 @@ class BattleFact(object):
                 return None
             countdown = _countdown_active(visitor, None, period)
 
-        if self.store is None and (replay or countdown):
+        if self.store is None and (replay is not None or countdown):
             self.store = FactStore(_CONFIG, load_catalog())
-            if not self.store.enabled or (replay and not self.store.replay_sample):
-                return None
+            if self.enabled is None:
+                self.enabled = self.store.enabled
+            self.replay_sample = replay is not None and self.store.replay_sample
+        if self.enabled is False or (replay is not None and not self.replay_sample):
+            return None
 
         if not (countdown and view._isDAAPIInited() and not view._isBattleLoading
                 and view.isGuiVisible() and view.getComponent(_AMMO_PANEL) is not None
@@ -168,13 +181,18 @@ def _uninstall_hud():
     _ORIGINALS.clear()
 
 
+def _apply_enabled(enabled):
+    for battle in _ACTIVE.values():
+        battle.set_enabled(enabled)
+
+
 def init():
     global _settings
     _install_hud()
     if _settings is None:
         try:
             from gui.mods import wwii_facts_settings
-            wwii_facts_settings.register(_CONFIG)
+            wwii_facts_settings.register(_CONFIG, _apply_enabled)
             _settings = wwii_facts_settings
         except Exception:
             _LOG.exception('Could not register the native WWII Facts settings')

@@ -1,20 +1,35 @@
 {
   "en": {
     "modsLabel": "Mods",
-    "enabledLabel": "Show historical facts",
+    "enabledLabel": "Enable mod",
     "sizeLabel": "Card size",
-    "saveErrorLabel": "Could not save settings."
+    "saveErrorLabel": "Could not save settings.",
+    "showWelcome": "About this mod",
+    "gotIt": "Got it",
+    "intro": "Read a short WWII fact above the ammunition and equipment bar during the countdown.",
+    "details": "Available in Standard, Encounter, and Assault Random Battles. Use Settings > Mods > WWII Facts to change the card size or turn the mod off.",
+    "sampleLabel": "Example fact"
   },
   "ru": {
     "modsLabel": "Моды",
-    "enabledLabel": "Показывать исторические факты",
+    "enabledLabel": "Включить мод",
     "sizeLabel": "Размер карточки",
-    "saveErrorLabel": "Не удалось сохранить настройки."
+    "saveErrorLabel": "Не удалось сохранить настройки.",
+    "showWelcome": "О моде",
+    "gotIt": "Понятно",
+    "intro": "Во время отсчёта до начала боя над панелью снарядов и оборудования появляется короткий факт о Второй мировой войне.",
+    "details": "Карточка доступна в стандартном, встречном бою и штурме. Размер карточки и сам мод можно настроить в разделе «Настройки / Моды / WWII Facts».",
+    "sampleLabel": "Пример факта"
   },
   "uk": {
     "modsLabel": "Моди",
-    "enabledLabel": "Показувати історичні факти",
+    "enabledLabel": "Увімкнути мод",
     "sizeLabel": "Розмір картки",
-    "saveErrorLabel": "Не вдалося зберегти налаштування."
+    "saveErrorLabel": "Не вдалося зберегти налаштування.",
+    "showWelcome": "Про мод",
+    "gotIt": "Зрозуміло",
+    "intro": "Під час відліку до початку бою над панеллю снарядів та обладнання з’являється короткий факт про Другу світову війну.",
+    "details": "Картка доступна у стандартному, зустрічному бою та штурмі. Розмір картки та сам мод можна змінити в розділі «Налаштування / Моди / WWII Facts».",
+    "sampleLabel": "Приклад факту"
   }
 }

@@ -2,7 +2,9 @@
 
 WWII Facts shows one short historical fact above the ammunition and equipment bar during the pre-battle countdown in Standard, Encounter, and Assault Random Battles. The card disappears at battle start. The catalog includes 1,045 facts in English, Russian, and Ukrainian, covering the war in Europe and the Pacific, civilian life, equipment, and logistics. The mod uses the client language with English as the fallback. Facts are shuffled and shown once each per cycle, with progress kept between launches.
 
-Under **Settings → Mods → WWII Facts**, use **Show historical facts** to turn the card on or off and **Card size** to select 80%, 100%, or 125%. The card is enabled at 100% by default. **Apply** or **OK** saves changes and **Cancel** discards them. The file `mods/configs/wwii_facts.json` stores preferences and rotation progress.
+Under **Settings → Mods → WWII Facts**, use **Enable mod** to turn the card on or off and **Card size** to select 80%, 100%, or 125%. The card is enabled at 100% by default. **Apply** or **OK** saves changes and **Cancel** discards them. The file `mods/configs/wwii_facts.json` stores preferences and rotation progress.
+
+The welcome window appears in the Garage the first time you use the mod. It explains when the card appears and shows an example fact. Select **Got it** to dismiss it or open it again later from **About this mod** in the Garage settings.
 
 WWII Facts works on its own and shares the native **Mods** tab with Tankmate Signal and Frontline. Its Settings movie supports all three panels.
 

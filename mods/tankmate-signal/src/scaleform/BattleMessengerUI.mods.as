@@ -319,6 +319,46 @@
          this.tankmateDrawTabs();
       }
 
+      public function as_disableTankmateConversations() : void
+      {
+         this.tankmatePendingState = null;
+         if(!this.tankmateEnabled)
+         {
+            return;
+         }
+         this.tankmateCloseMenu(false);
+         this.tankmateSaveDraft(null);
+         if(this.tankmateSelected != "")
+         {
+            this.tankmateSelected = "";
+            this.tankmateApplyReceivers();
+            this.messageInputField.text = this.tankmateMainDraft;
+         }
+         this.tankmateEnabled = false;
+         this.tankmateUnwrapFeed(this.tankmateStockFeed);
+         this.tankmateUnwrapFeed(this.tankmateStockBackground);
+         this.tankmateStockFeed = this.tankmateStockBackground = null;
+         this.tankmateTabs.visible = this.tankmateHistory.visible = false;
+         this.tankmateClear(this.tankmateTabs);
+         this.tankmateClearHistory();
+         this.tankmateConversations = [];
+         this.tankmateLines = [];
+         this.tankmateHistoryStart = this.tankmateHistoryEnd = this.tankmateOffset = 0;
+         this.tankmateStatus.text = "";
+      }
+
+      private function tankmateUnwrapFeed(wrapper:Sprite) : void
+      {
+         if(wrapper != null && wrapper.parent == this)
+         {
+            if(wrapper.numChildren > 0)
+            {
+               addChildAt(wrapper.getChildAt(0),getChildIndex(wrapper));
+            }
+            removeChild(wrapper);
+         }
+      }
+
       private function tankmateWrapFeed(layer:DisplayObject) : Sprite
       {
          var wrapper:Sprite = new Sprite();

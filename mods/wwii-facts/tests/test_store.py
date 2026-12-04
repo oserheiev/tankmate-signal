@@ -108,6 +108,8 @@ class FactStoreTest(unittest.TestCase):
         runtime.record_shown(first_id)
         second_id, _ = runtime.next_fact('en')
         settings.set_preferences(False, 125)
+        self.assertFalse(settings.welcome_read)
+        settings.acknowledge_welcome()
         self.assertEqual(self.make_store(_CATALOG[:2]).next_fact('en')[0], second_id)
 
         runtime.record_shown(second_id)
@@ -115,6 +117,7 @@ class FactStoreTest(unittest.TestCase):
         self.assertFalse(reloaded.enabled)
         self.assertEqual(reloaded.card_scale, 125)
         self.assertTrue(reloaded.replay_sample)
+        self.assertTrue(reloaded.welcome_read)
         self.assertEqual(json.loads(self.path.read_text(encoding='utf-8'))['unrelated'], {'keep': True})
 
     def test_failed_config_install_keeps_previous_settings(self):

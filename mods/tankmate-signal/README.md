@@ -26,15 +26,17 @@ On first launch, the classic native welcome explains the alerts, shows the exist
 
 Open **Settings → Mods → Tankmate Signal**. Click **Message hotkey**, then press a key combination. Press **Backspace** or **Delete** while capturing to disable the shortcut, or **Esc** to cancel capture. Click the game's **Apply** or **OK** button to save and activate changes. Closing the window without applying discards your edits.
 
-From the Garage, **Show welcome** opens the welcome again. Closing it returns you to the same Settings tab with your pending edits.
+**Enable Tankmate Signal** is on by default. Turning it off stops presence alerts and their chimes, the message hotkey, custom battle private-message controls, and the automatic welcome. Turning it back on takes a fresh, silent friends-list snapshot.
 
-The **Dev mode** checkbox unlocks test notifications: **Ctrl+F9** for Sauzer_'s online notification and **Ctrl+F10** for offline, regardless of their actual status. Enabling it does not show a notification automatically. Dev mode defaults off and its saved value persists across launches. These combinations remain reserved for testing.
+**Preview online** and **Preview offline** display the corresponding alert with your own nickname and clan tag. The previews work while the mod is disabled and are silent. The online preview shows the message area for reference and has no send action.
+
+From the Garage, **Show welcome** opens the welcome again. Closing it returns you to the same Settings tab with your pending edits.
 
 **No settings-menu dependencies are needed.** The mod includes its Settings UI extension and uses the game's native tab, key-field, and checkbox components. Aslain Mod Menu and OpenWG are not required. The Controls tab has no Tankmate Signal section.
 
-Frontline uses the same native **Mods** tab and appears next to Tankmate Signal when both are installed. Update both packages together if you use both mods.
+Frontline and WWII Facts use the same native **Mods** tab. Update the installed packages together to get the current Settings controls for each mod.
 
-Both values are saved in `mods/configs/tankmate_signal.json`, for example `{ "whisper_hotkey": "CTRL+T", "dev_mode": false }`. You can also edit this file while the game is closed. If it is missing, the mod uses **Ctrl+T** with Dev mode off. Old config files containing only the shortcut remain valid. The mod does not read Aslain/Mod Menu settings.
+Preferences are saved in `mods/configs/tankmate_signal.json`, for example `{ "whisper_hotkey": "CTRL+T", "enabled": true }`. You can also edit this file while the game is closed. If it is missing, the mod starts enabled with **Ctrl+T**. Old config files containing only the shortcut remain valid.
 
 ## Build and install
 
@@ -51,7 +53,7 @@ To uninstall, close WoT and remove `tankmate-signal.wotmod` from the correspondi
 
 ## Test the notification
 
-Enable **Dev mode** in **Settings → Mods → Tankmate Signal**, click **Apply**, and use **Ctrl+F9 / Ctrl+F10** in the hangar or a battle replay. Turn Dev mode off and apply to disable those shortcuts again.
+Open **Settings → Mods → Tankmate Signal** and click **Preview online** or **Preview offline** in the Garage or during a battle replay. Both buttons work without applying changes.
 
 If the sample is missing, search the game's `game.log` for `tankmate-signal.wotmod` to check whether WoT accepted the package, then for `[TankmateSignal]` to check mod initialization and alerts. A `compression not supported` error means the package should be rebuilt with this installer. WoT Safe Mode disables mods.
 
@@ -65,9 +67,9 @@ The regression tests use Python 3 and mock the WoT client API. GitHub Actions ru
 python -B mods/tankmate-signal/tools/verify_package.py mods/tankmate-signal/dist/tankmate-signal.wotmod
 ```
 
-`-PackageOnly` builds the archive without writing to the game's mods folder. The verifier checks the manifest, assets, ZIP headers, and checksums. Before distributing a build, try the sample alert in the hangar and in a battle replay, including the countdown, and check a real friend status change while minimized and after restoring the window. Rebuild with the sample flag disabled before sharing the package.
+`-PackageOnly` builds the archive without writing to the game's mods folder. The verifier checks the manifest, assets, ZIP headers, and checksums. Before distributing a build, try both previews in the Garage and during a battle replay, including the countdown. Check a real friend status change while minimized and after restoring the window.
 
-Also check **Settings → Mods → Tankmate Signal** in the client: confirm both tab levels, key capture, checkbox description, Apply/OK, Cancel, and the persisted Dev mode value after a restart. Verify that the original Settings tabs still work. The automated UI tests use mocked game APIs and do not verify actual rendering or client input routing.
+Also check **Settings → Mods → Tankmate Signal** in the client: confirm both tab levels, key capture, both previews, Apply/OK, Cancel, and the persisted enable switch after a restart. Verify that the original Settings tabs still work. The automated UI tests use mocked game APIs and do not verify actual rendering or client input routing.
 
 The bundled `assets/scaleform/settings-window.swf` is built from the stock Settings UI and `src/scaleform/SettingsWindowUI.mods.as`. Regenerate it when the client's Settings UI changes, using Java 17+ and the portable FFDec 26.5.0 distribution.
 

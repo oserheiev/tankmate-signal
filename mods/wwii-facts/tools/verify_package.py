@@ -18,10 +18,11 @@ LABELS = 'res/gui/maps/icons/wwii-facts/settings-labels.json'
 FONT = 'res/system/fonts/wwii_facts.font'
 SHADE = 'res/gui/maps/icons/wwii-facts/card-shade.png'
 SETTINGS = 'res/gui/flash/wwiiFactsSettings.swf'
+WELCOME = 'res/gui/flash/wwiiFactsWelcome.swf'
 SHARED_ASSETS = ROOT.parent / 'tankmate-signal/assets/scaleform'
 MODULES = {'res/scripts/client/gui/mods/' + module + '.pyc' for module in (
     'mod_wwii_facts', 'wwii_facts_hud', 'wwii_facts_store', 'wwii_facts_settings', 'wwii_facts_mod_ui')}
-ENTRIES = {'meta.xml', CATALOG, FONT, LABELS, SETTINGS, SHADE} | MODULES
+ENTRIES = {'meta.xml', CATALOG, FONT, LABELS, SETTINGS, SHADE, WELCOME} | MODULES
 
 
 def verify_catalog(content):
@@ -81,11 +82,14 @@ def verify_package(path, release_version=None):
         shade = archive.read(SHADE)
         if not shade.startswith(b'\x89PNG\r\n\x1a\n') or shade != (ROOT / 'assets/hud/card-shade.png').read_bytes():
             raise ValueError('Invalid card shade texture')
-        shared = archive.read(SETTINGS)
-        metadata = json.loads((SHARED_ASSETS / 'settings-window.build.json').read_text(encoding='utf-8'))
-        if (not shared.startswith(b'CWS') or b'as_setWwiiFactsSettings' not in zlib.decompress(shared[8:])
-                or hashlib.sha256(shared).hexdigest() != metadata['asset_sha256']):
-            raise ValueError('Invalid shared Settings movie')
+        for entry, name, markers in (
+                (SETTINGS, 'settings-window', (b'as_setWwiiFactsSettings', b'wwiiFactsWelcome')),
+                (WELCOME, 'welcome-dialog', (b'as_setTankmateWelcome', b'buildFactPreview'))):
+            movie = archive.read(entry)
+            metadata = json.loads((SHARED_ASSETS / (name + '.build.json')).read_text(encoding='utf-8'))
+            if (not movie.startswith(b'CWS') or hashlib.sha256(movie).hexdigest() != metadata['asset_sha256']
+                    or not all(marker in zlib.decompress(movie[8:]) for marker in markers)):
+                raise ValueError('Invalid shared movie: ' + name)
         manifest = ElementTree.fromstring(archive.read('meta.xml'))
         version = manifest.findtext('version', '')
         if (manifest.tag != 'root' or manifest.findtext('id') != 'local.wwii-facts'

@@ -68,15 +68,24 @@ class ClientDataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as working:
             path = Path(working) / 'frontline.json'
             path.write_text('{"other": true}', encoding='utf-8')
-            self.assertEqual(read_settings(str(path)), Settings(50, 'angular'))
-            self.assertTrue(write_settings(str(path), Settings(150, 'smooth')))
-            self.assertEqual(read_settings(str(path)), Settings(150, 'smooth'))
-            self.assertFalse(write_settings(str(path), Settings(60, 'smooth')))
+            self.assertEqual(read_settings(str(path)), Settings(50, 'angular', True))
+            self.assertTrue(write_settings(str(path), Settings(150, 'smooth', False)))
+            self.assertEqual(read_settings(str(path)), Settings(150, 'smooth', False))
+            self.assertFalse(write_settings(str(path), Settings(60, 'smooth', True)))
             self.assertEqual(json.loads(path.read_text(encoding='utf-8')),
-                             {'other': True, 'check_distance': 150, 'line_style': 'smooth'})
+                             {'other': True, 'check_distance': 150, 'line_style': 'smooth', 'enabled': False})
 
     def test_existing_distance_config_defaults_to_angular(self):
         with tempfile.TemporaryDirectory() as working:
             path = Path(working) / 'frontline.json'
             path.write_text('{"check_distance": 100}', encoding='utf-8')
-            self.assertEqual(read_settings(str(path)), Settings(100, 'angular'))
+            self.assertEqual(read_settings(str(path)), Settings(100, 'angular', True))
+
+
+    def test_only_a_false_boolean_disables_legacy_configuration(self):
+        with tempfile.TemporaryDirectory() as working:
+            path = Path(working) / 'frontline.json'
+            for value in (None, '', 'false', 0):
+                with self.subTest(value=value):
+                    path.write_text(json.dumps({'enabled': value}), encoding='utf-8')
+                    self.assertTrue(read_settings(str(path)).enabled)

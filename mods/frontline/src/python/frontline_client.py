@@ -7,7 +7,7 @@ from collections import namedtuple
 
 _PRESETS = (50, 100, 150)
 LINE_STYLES = ('angular', 'smooth')
-Settings = namedtuple('Settings', 'distance style')
+Settings = namedtuple('Settings', 'distance style enabled')
 
 
 def _read_config(path):
@@ -26,14 +26,15 @@ def read_settings(path):
     config = _read_config(path)
     distance, style = config.get('check_distance'), config.get('line_style')
     return Settings(int(distance) if distance in _PRESETS else 50,
-                    style if style in LINE_STYLES else 'angular')
+                    style if style in LINE_STYLES else 'angular', config.get('enabled') is not False)
 
 
 def write_settings(path, value):
-    if value.distance not in _PRESETS or value.style not in LINE_STYLES:
+    if (value.distance not in _PRESETS or value.style not in LINE_STYLES
+            or not isinstance(value.enabled, bool)):
         return False
     settings = _read_config(path)
-    settings.update(check_distance=int(value.distance), line_style=value.style)
+    settings.update(check_distance=int(value.distance), line_style=value.style, enabled=value.enabled)
     _write_config(path, settings)
     return True
 

@@ -1,6 +1,7 @@
 {
   "cs": {
     "intro": "Na první pohled uvidíte, kde se oba týmy střetávají.",
+    "enabledLabel": "Zapnout Frontline",
     "checkDistance": "Vzdálenost kontroly",
     "lineStyle": "Styl linie",
     "angular": "Ostrá",
@@ -18,6 +19,7 @@
   },
   "da": {
     "intro": "Se med det samme, hvor holdene mødes.",
+    "enabledLabel": "Aktivér Frontline",
     "checkDistance": "Kontrolafstand",
     "lineStyle": "Linjetype",
     "angular": "Kantet",
@@ -35,6 +37,7 @@
   },
   "de": {
     "intro": "Sieh auf einen Blick, wo die Teams aufeinandertreffen.",
+    "enabledLabel": "Frontline aktivieren",
     "checkDistance": "Prüfabstand",
     "lineStyle": "Linienstil",
     "angular": "Eckig",
@@ -52,6 +55,7 @@
   },
   "en": {
     "intro": "See where the teams meet at a glance.",
+    "enabledLabel": "Enable Frontline",
     "checkDistance": "Check distance",
     "lineStyle": "Line style",
     "angular": "Angular",
@@ -69,6 +73,7 @@
   },
   "es": {
     "intro": "Ve de un vistazo dónde se encuentran los equipos.",
+    "enabledLabel": "Activar Frontline",
     "checkDistance": "Distancia de comprobación",
     "lineStyle": "Estilo de línea",
     "angular": "Angular",
@@ -86,6 +91,7 @@
   },
   "et": {
     "intro": "Näe ühe pilguga, kus meeskonnad kokku puutuvad.",
+    "enabledLabel": "Luba Frontline",
     "checkDistance": "Kontrollkaugus",
     "lineStyle": "Joone stiil",
     "angular": "Nurgeline",
@@ -103,6 +109,7 @@
   },
   "fi": {
     "intro": "Näe yhdellä silmäyksellä, missä joukkueet kohtaavat.",
+    "enabledLabel": "Ota Frontline käyttöön",
     "checkDistance": "Tarkistusetäisyys",
     "lineStyle": "Viivan tyyli",
     "angular": "Kulmikas",
@@ -120,6 +127,7 @@
   },
   "fr": {
     "intro": "Repérez en un coup d’œil où les équipes se font face.",
+    "enabledLabel": "Activer Frontline",
     "checkDistance": "Distance de vérification",
     "lineStyle": "Style de ligne",
     "angular": "Anguleux",
@@ -137,6 +145,7 @@
   },
   "hu": {
     "intro": "Egy pillantással láthatod, hol kerül szembe egymással a két csapat.",
+    "enabledLabel": "Frontline bekapcsolása",
     "checkDistance": "Ellenőrzési távolság",
     "lineStyle": "Vonal stílusa",
     "angular": "Szögletes",
@@ -154,6 +163,7 @@
   },
   "it": {
     "intro": "Vedi a colpo d’occhio dove si fronteggiano le squadre.",
+    "enabledLabel": "Attiva Frontline",
     "checkDistance": "Distanza di verifica",
     "lineStyle": "Stile della linea",
     "angular": "Angolare",
@@ -171,6 +181,7 @@
   },
   "ja": {
     "intro": "両チームがどこで向かい合っているか、ひと目でわかります。",
+    "enabledLabel": "Frontline を有効にする",
     "checkDistance": "確認距離",
     "lineStyle": "ラインの形状",
     "angular": "直線的",
@@ -188,6 +199,7 @@
   },
   "ko": {
     "intro": "양 팀이 어디에서 맞서고 있는지 한눈에 확인하세요.",
+    "enabledLabel": "Frontline 활성화",
     "checkDistance": "확인 거리",
     "lineStyle": "전선 모양",
     "angular": "각진 선",
@@ -205,6 +217,7 @@
   },
   "lt": {
     "intro": "Vienu žvilgsniu pamatyk, kur susiduria komandos.",
+    "enabledLabel": "Įjungti Frontline",
     "checkDistance": "Patikrinimo atstumas",
     "lineStyle": "Linijos stilius",
     "angular": "Kampuota",
@@ -222,6 +235,7 @@
   },
   "nl": {
     "intro": "Zie in één oogopslag waar de teams tegenover elkaar staan.",
+    "enabledLabel": "Frontline inschakelen",
     "checkDistance": "Controleafstand",
     "lineStyle": "Lijnstijl",
     "angular": "Hoekig",
@@ -239,6 +253,7 @@
   },
   "pl": {
     "intro": "Od razu zobaczysz, gdzie ścierają się drużyny.",
+    "enabledLabel": "Włącz Frontline",
     "checkDistance": "Zasięg sprawdzania",
     "lineStyle": "Styl linii",
     "angular": "Kanciasta",
@@ -256,6 +271,7 @@
   },
   "pt": {
     "intro": "Veja de relance onde as equipes se enfrentam.",
+    "enabledLabel": "Ativar Frontline",
     "checkDistance": "Distância de verificação",
     "lineStyle": "Estilo da linha",
     "angular": "Angular",
@@ -273,6 +289,7 @@
   },
   "ro": {
     "intro": "Vezi dintr-o privire unde se întâlnesc cele două echipe.",
+    "enabledLabel": "Activează Frontline",
     "checkDistance": "Distanță de verificare",
     "lineStyle": "Stilul liniei",
     "angular": "Colțuros",
@@ -290,6 +307,7 @@
   },
   "ru": {
     "intro": "С первого взгляда видно, где сходятся команды.",
+    "enabledLabel": "Включить Frontline",
     "checkDistance": "Дистанция проверки",
     "lineStyle": "Стиль линии",
     "angular": "Ломаная",
@@ -307,6 +325,7 @@
   },
   "sv": {
     "intro": "Se med en blick var lagen möts.",
+    "enabledLabel": "Aktivera Frontline",
     "checkDistance": "Kontrollavstånd",
     "lineStyle": "Linjestil",
     "angular": "Kantig",
@@ -324,6 +343,7 @@
   },
   "th": {
     "intro": "ดูได้ทันทีว่าทั้งสองทีมเผชิญหน้ากันตรงไหน",
+    "enabledLabel": "เปิดใช้งาน Frontline",
     "checkDistance": "ระยะตรวจสอบ",
     "lineStyle": "รูปแบบเส้น",
     "angular": "เหลี่ยม",
@@ -341,6 +361,7 @@
   },
   "tr": {
     "intro": "Takımların nerede karşı karşıya geldiğini bir bakışta görün.",
+    "enabledLabel": "Frontline modunu etkinleştir",
     "checkDistance": "Kontrol mesafesi",
     "lineStyle": "Çizgi biçimi",
     "angular": "Köşeli",
@@ -358,6 +379,7 @@
   },
   "uk": {
     "intro": "Одразу видно, де зійшлися команди.",
+    "enabledLabel": "Увімкнути Frontline",
     "checkDistance": "Відстань перевірки",
     "lineStyle": "Стиль лінії",
     "angular": "Ламана",
@@ -375,6 +397,7 @@
   },
   "vi": {
     "intro": "Chỉ cần liếc nhìn là biết hai đội đang đối đầu ở đâu.",
+    "enabledLabel": "Bật Frontline",
     "checkDistance": "Cự ly kiểm tra",
     "lineStyle": "Kiểu đường",
     "angular": "Gấp khúc",
@@ -392,6 +415,7 @@
   },
   "zh-cn": {
     "intro": "一眼看清双方队伍在哪里交锋。",
+    "enabledLabel": "启用 Frontline",
     "checkDistance": "查证距离",
     "lineStyle": "线条样式",
     "angular": "折线",
@@ -409,6 +433,7 @@
   },
   "zh-tw": {
     "intro": "一眼看清雙方隊伍在哪裡交鋒。",
+    "enabledLabel": "啟用 Frontline",
     "checkDistance": "查證距離",
     "lineStyle": "線條樣式",
     "angular": "折線",

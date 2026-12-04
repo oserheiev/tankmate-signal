@@ -8,6 +8,7 @@ from gui.mods.frontline_labels import get_labels
 
 _LOG = logging.getLogger('Frontline')
 _DISTANCES = (50, 100, 150)
+SETTINGS_LINK = 'battle.1-frontline-settings'
 
 
 class FrontlineSettings(object):
@@ -25,7 +26,11 @@ class FrontlineSettings(object):
     def on_change(self, event):
         action, index = event.get('action'), event.get('index')
         choices = {'distance': _DISTANCES, 'style': LINE_STYLES}.get(action)
-        if choices is not None and index in range(len(choices)):
+        value = event.get('value')
+        if action == 'enabled' and isinstance(value, bool):
+            self.pending = self.pending._replace(enabled=value)
+            self.error = False
+        elif choices is not None and index in range(len(choices)):
             self.pending = self.pending._replace(**{action: choices[int(index)]})
             self.error = False
         self.sync_ui()
@@ -42,11 +47,14 @@ class FrontlineSettings(object):
         self.sync_ui()
 
     def close(self):
-        pass
+        self.pending = self.saved
 
     def sync_ui(self):
         self.window.flashObject.as_setFrontlineSettings({
+            'settingsLink': SETTINGS_LINK,
             'modsLabel': self.labels['modsLabel'],
+            'enabledLabel': self.labels['enabledLabel'],
+            'enabled': self.pending.enabled,
             'checkDistanceLabel': self.labels['checkDistance'],
             'lineStyleLabel': self.labels['lineStyle'],
             'saveErrorLabel': self.labels['saveError'],

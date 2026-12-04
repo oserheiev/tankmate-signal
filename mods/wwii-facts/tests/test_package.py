@@ -35,6 +35,7 @@ class PackageTests(unittest.TestCase):
             with ZipFile(path, 'w') as archive:
                 archive.writestr('meta.xml', manifest)
                 archive.write(VERIFY.SHARED_ASSETS / 'settings-window.swf', VERIFY.SETTINGS)
+                archive.write(VERIFY.SHARED_ASSETS / 'welcome-dialog.swf', VERIFY.WELCOME)
                 archive.write(ROOT / 'src/translations/wwii-facts.json', VERIFY.CATALOG)
                 archive.write(ROOT / 'src/translations/settings-labels.json', VERIFY.LABELS)
                 archive.write(ROOT / 'assets/fonts/wwii_facts.font', VERIFY.FONT)

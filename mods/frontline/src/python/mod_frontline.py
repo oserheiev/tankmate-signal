@@ -39,18 +39,29 @@ class Overlay(object):
         self.ready = False
 
     def schedule(self):
-        self.callback = BigWorld.callback(0.1, self.tick)
+        if self.settings.enabled and self.callback is None:
+            self.callback = BigWorld.callback(0.1, self.tick)
+
+    def set_preferences(self, settings):
+        was_enabled = self.settings.enabled
+        self.settings = settings
+        if was_enabled and not settings.enabled:
+            self.stop()
+        elif settings.enabled and not was_enabled:
+            self.schedule()
 
     def stop(self):
         if self.callback is not None:
             BigWorld.cancelCallback(self.callback)
             self.callback = None
-        if self.ready and self.view._isDAAPIInited():
+        was_ready, self.ready = self.ready, False
+        self.model = self.last_frame = self.replay_time = None
+        if was_ready and self.view._isDAAPIInited():
             self.view.flashObject.as_setFrontlineEnabled(False)
 
     def tick(self):
         self.callback = None
-        if _ACTIVE.get(self.view) is not self:
+        if _ACTIVE.get(self.view) is not self or not self.settings.enabled:
             return
         try:
             self.refresh()
@@ -149,14 +160,12 @@ def init():
         setattr(ClassicMinimapComponent, name, hook)
     try:
         from gui.mods.frontline_mod_ui import owner
-        from gui.mods.frontline_settings import FrontlineSettings
-        from gui.mods.frontline_welcome import build_payload
+        from gui.mods.frontline_settings import FrontlineSettings, SETTINGS_LINK
         _ui = owner()
         can_reopen = getattr(_ui.welcomes, 'can_reopen', lambda: False)
-        _ui.settings.register('frontline.settings', 'frontlineSettings.swf',
+        _ui.settings.register(SETTINGS_LINK, 'frontlineSettings.swf',
                               lambda window: FrontlineSettings(window, _CONFIG, _apply_preferences, can_reopen()))
-        _ui.welcomes.register('frontline', 10, 'frontlineWelcome.swf', lambda: welcome_acknowledged(_CONFIG),
-                              _save_welcome, build_payload)
+        _register_welcome()
     except Exception:
         _LOG.exception('Could not register the native Frontline UI')
     _LOG.info('Loaded')
@@ -165,8 +174,10 @@ def init():
 def fini():
     global _ui
     if _ui is not None:
+        from gui.mods.frontline_settings import SETTINGS_LINK
+
         _ui.welcomes.unregister('frontline')
-        _ui.settings.unregister('frontline.settings')
+        _ui.settings.unregister(SETTINGS_LINK)
         _ui = None
     for overlay in _ACTIVE.values():
         overlay.stop()
@@ -180,7 +191,20 @@ def fini():
 
 def _apply_preferences(value):
     for overlay in _ACTIVE.values():
-        overlay.settings = value
+        overlay.set_preferences(value)
+    if value.enabled and _ui is not None:
+        _register_welcome()
+
+
+def _register_welcome():
+    from gui.mods.frontline_welcome import build_payload
+
+    _ui.welcomes.register('frontline', 10, 'frontlineWelcome.swf', _skip_automatic_welcome,
+                          _save_welcome, build_payload)
+
+
+def _skip_automatic_welcome():
+    return not read_settings(_CONFIG).enabled or welcome_acknowledged(_CONFIG)
 
 
 def _save_welcome():

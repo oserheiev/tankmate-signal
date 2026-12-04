@@ -134,6 +134,13 @@ class PrivateMessageRoutingTests(unittest.TestCase):
             'tabs': [['10', 'Alex', 0], ['20', 'Mira', 0]],
         })
 
+    def test_uninstall_restores_stock_messenger_in_the_active_battle(self):
+        self.bridge.uninstall()
+        self.view.flashObject.as_disableTankmateConversations.assert_called_once_with()
+        self.assertIsNone(self.bridge.view())
+        self.assertFalse(self.bridge.action(self.view, -105, '10\nDo not send'))
+        self.messages.sendChatMessage.assert_not_called()
+
     def test_picker_uses_native_flash_arrays(self):
         self.bridge.picker()
 

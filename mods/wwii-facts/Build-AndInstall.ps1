@@ -16,9 +16,13 @@ if ($version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
 
 $sharedAssets = Join-Path $PSScriptRoot '../tankmate-signal/assets/scaleform'
 $settingsMovie = Join-Path $sharedAssets 'settings-window.swf'
-$metadata = Get-Content -Raw -LiteralPath (Join-Path $sharedAssets 'settings-window.build.json') | ConvertFrom-Json
-if ((Get-FileHash -LiteralPath $settingsMovie -Algorithm SHA256).Hash -ne $metadata.asset_sha256) {
-    throw 'The shared Settings movie differs from its build metadata.'
+$welcomeMovie = Join-Path $sharedAssets 'welcome-dialog.swf'
+foreach ($movie in @($settingsMovie, $welcomeMovie)) {
+    $metadataPath = [IO.Path]::ChangeExtension($movie, '.build.json')
+    $metadata = Get-Content -Raw -LiteralPath $metadataPath | ConvertFrom-Json
+    if ((Get-FileHash -LiteralPath $movie -Algorithm SHA256).Hash -ne $metadata.asset_sha256) {
+        throw "The shared movie differs from its build metadata: $movie"
+    }
 }
 if (-not ('WotmodBuilder' -as [type])) {
     Add-Type -Path (Join-Path $PSScriptRoot '../../tools/WotmodBuilder.cs')
@@ -76,6 +80,7 @@ $($compilation -join [Environment]::NewLine)
         marshal.dump(code, bytecode)
 "@)
     $assets['res/gui/flash/wwiiFactsSettings.swf'] = $settingsMovie
+    $assets['res/gui/flash/wwiiFactsWelcome.swf'] = $welcomeMovie
     $assets['res/gui/maps/icons/wwii-facts/wwii-facts.json'] = Join-Path $PSScriptRoot 'src/translations/wwii-facts.json'
     $assets['res/gui/maps/icons/wwii-facts/settings-labels.json'] = Join-Path $PSScriptRoot 'src/translations/settings-labels.json'
     $assets['res/system/fonts/wwii_facts.font'] = Join-Path $PSScriptRoot 'assets/fonts/wwii_facts.font'

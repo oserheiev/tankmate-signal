@@ -126,6 +126,17 @@ class FactStore(object):
             value = _read_config(self._path).get('card_scale')
             return value if _valid_card_scale(value) else DEFAULT_CARD_SCALE
 
+    @property
+    def welcome_read(self):
+        with _CONFIG_LOCK:
+            return _read_config(self._path).get('welcome_read') is True
+
+    def acknowledge_welcome(self):
+        with _CONFIG_LOCK:
+            config = _read_config(self._path)
+            config['welcome_read'] = True
+            _write_config(self._path, config)
+
     def set_preferences(self, enabled, card_scale):
         if not _valid_card_scale(card_scale):
             raise ValueError('Unsupported fact card scale: %r' % card_scale)

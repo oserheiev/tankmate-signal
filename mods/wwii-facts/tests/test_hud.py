@@ -234,6 +234,20 @@ class BattleHudTest(unittest.TestCase):
         self.assertEqual([], self.drawn)
         self.assertEqual({}, self.callbacks)
 
+    def test_disabling_mid_countdown_hides_the_card_and_reenable_restores_it(self):
+        self.page._populate()
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+
+        self.mod._apply_enabled(False)
+        self.assertEqual([], self.drawn)
+        self.assertEqual({}, self.callbacks)
+
+        self.mod._apply_enabled(True)
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.assertEqual(['f1'], self.recorded)
+
     def test_replay_opt_in_uses_recorded_countdown_without_consuming_rotation(self):
         self.replay = True
         self.period = 3

@@ -11,11 +11,12 @@
     "settings_disabled": "Vypnuto",
     "settings_save_error": "Nastavení se nepodařilo uložit. Zkontrolujte oprávnění souboru.",
     "settings_invalid": "Neplatná zkratka",
-    "settings_dev_mode": "Vývojářský režim",
-    "settings_dev_description": "Povolí testovací upozornění: Ctrl+F9 pro přihlášení, Ctrl+F10 pro odhlášení.",
     "settings_mods": "Modifikace",
     "sample_notification": "Testovací upozornění",
-    "settings_show_welcome": "Zobrazit úvod"
+    "settings_show_welcome": "Zobrazit úvod",
+    "settings_enabled": "Povolit Tankmate Signal",
+    "settings_online_preview": "Náhled přihlášení",
+    "settings_offline_preview": "Náhled odhlášení"
   },
   "da": {
     "ready": "Skriv",
@@ -29,11 +30,12 @@
     "settings_disabled": "Deaktiveret",
     "settings_save_error": "Indstillingerne kunne ikke gemmes. Kontrollér filens tilladelser.",
     "settings_invalid": "Ugyldig genvej",
-    "settings_dev_mode": "Udviklertilstand",
-    "settings_dev_description": "Aktiverer testbeskeder: Ctrl+F9 for online, Ctrl+F10 for offline.",
     "settings_mods": "Mods",
     "sample_notification": "Testbesked",
-    "settings_show_welcome": "Vis velkomst"
+    "settings_show_welcome": "Vis velkomst",
+    "settings_enabled": "Aktivér Tankmate Signal",
+    "settings_online_preview": "Vis online-eksempel",
+    "settings_offline_preview": "Vis offline-eksempel"
   },
   "de": {
     "ready": "Nachricht",
@@ -47,11 +49,12 @@
     "settings_disabled": "Deaktiviert",
     "settings_save_error": "Einstellungen konnten nicht gespeichert werden. Dateiberechtigungen prüfen.",
     "settings_invalid": "Ungültiges Tastenkürzel",
-    "settings_dev_mode": "Entwicklermodus",
-    "settings_dev_description": "Aktiviert Testmeldungen: Strg+F9 für online, Strg+F10 für offline.",
     "settings_mods": "Mods",
     "sample_notification": "Testmeldung",
-    "settings_show_welcome": "Willkommen anzeigen"
+    "settings_show_welcome": "Willkommen anzeigen",
+    "settings_enabled": "Tankmate Signal aktivieren",
+    "settings_online_preview": "Online-Vorschau",
+    "settings_offline_preview": "Offline-Vorschau"
   },
   "en": {
     "ready": "Whisper",
@@ -65,11 +68,12 @@
     "settings_disabled": "Disabled",
     "settings_save_error": "Could not save settings. Check file permissions and try again.",
     "settings_invalid": "Invalid shortcut",
-    "settings_dev_mode": "Dev mode",
-    "settings_dev_description": "Enables test notifications: Ctrl+F9 for online, Ctrl+F10 for offline.",
     "settings_mods": "Mods",
     "sample_notification": "Test notification",
-    "settings_show_welcome": "Show welcome"
+    "settings_show_welcome": "Show welcome",
+    "settings_enabled": "Enable Tankmate Signal",
+    "settings_online_preview": "Preview online",
+    "settings_offline_preview": "Preview offline"
   },
   "es": {
     "ready": "Mensaje",
@@ -83,11 +87,12 @@
     "settings_disabled": "Desactivado",
     "settings_save_error": "No se pudo guardar la configuración. Comprueba los permisos del archivo.",
     "settings_invalid": "Atajo no válido",
-    "settings_dev_mode": "Modo de desarrollo",
-    "settings_dev_description": "Activa avisos de prueba: Ctrl+F9 para conectado, Ctrl+F10 para desconectado.",
     "settings_mods": "Mods",
     "sample_notification": "Aviso de prueba",
-    "settings_show_welcome": "Ver bienvenida"
+    "settings_show_welcome": "Ver bienvenida",
+    "settings_enabled": "Activar Tankmate Signal",
+    "settings_online_preview": "Vista previa en línea",
+    "settings_offline_preview": "Vista previa sin conexión"
   },
   "et": {
     "ready": "Kirjuta",
@@ -101,11 +106,12 @@
     "settings_disabled": "Keelatud",
     "settings_save_error": "Seadeid ei saanud salvestada. Kontrolli faili õigusi.",
     "settings_invalid": "Vigane otsetee",
-    "settings_dev_mode": "Arendajarežiim",
-    "settings_dev_description": "Lubab testteavitused: Ctrl+F9 võrgus, Ctrl+F10 võrgust väljas.",
     "settings_mods": "Modid",
     "sample_notification": "Testteavitus",
-    "settings_show_welcome": "Kuva tervitus"
+    "settings_show_welcome": "Kuva tervitus",
+    "settings_enabled": "Luba Tankmate Signal",
+    "settings_online_preview": "Võrgusoleku eelvaade",
+    "settings_offline_preview": "Võrguühenduseta eelvaade"
   },
   "fi": {
     "ready": "Viesti",
@@ -119,11 +125,12 @@
     "settings_disabled": "Pois",
     "settings_save_error": "Asetuksia ei voitu tallentaa. Tarkista tiedoston käyttöoikeudet.",
     "settings_invalid": "Virheellinen pikanäppäin",
-    "settings_dev_mode": "Kehittäjätila",
-    "settings_dev_description": "Ottaa testi-ilmoitukset käyttöön: Ctrl+F9 paikalla, Ctrl+F10 poissa.",
     "settings_mods": "Modit",
     "sample_notification": "Testi-ilmoitus",
-    "settings_show_welcome": "Näytä tervetuloikkuna"
+    "settings_show_welcome": "Näytä tervetuloikkuna",
+    "settings_enabled": "Ota Tankmate Signal käyttöön",
+    "settings_online_preview": "Paikalla-ilmoituksen esikatselu",
+    "settings_offline_preview": "Poissa-ilmoituksen esikatselu"
   },
   "fr": {
     "ready": "Message",
@@ -137,11 +144,12 @@
     "settings_disabled": "Désactivé",
     "settings_save_error": "Impossible d’enregistrer les paramètres. Vérifiez les droits du fichier.",
     "settings_invalid": "Raccourci non valide",
-    "settings_dev_mode": "Mode développeur",
-    "settings_dev_description": "Active les notifications de test : Ctrl+F9 pour en ligne, Ctrl+F10 pour hors ligne.",
     "settings_mods": "Mods",
     "sample_notification": "Notification de test",
-    "settings_show_welcome": "Afficher la bienvenue"
+    "settings_show_welcome": "Afficher la bienvenue",
+    "settings_enabled": "Activer Tankmate Signal",
+    "settings_online_preview": "Aperçu en ligne",
+    "settings_offline_preview": "Aperçu hors ligne"
   },
   "hu": {
     "ready": "Üzenet",
@@ -155,11 +163,12 @@
     "settings_disabled": "Letiltva",
     "settings_save_error": "A beállítások nem menthetők. Ellenőrizd a fájl jogosultságait.",
     "settings_invalid": "Érvénytelen gyorsbillentyű",
-    "settings_dev_mode": "Fejlesztői mód",
-    "settings_dev_description": "Tesztértesítések engedélyezése: Ctrl+F9 online, Ctrl+F10 offline állapot.",
     "settings_mods": "Modok",
     "sample_notification": "Tesztértesítés",
-    "settings_show_welcome": "Üdvözlőablak megnyitása"
+    "settings_show_welcome": "Üdvözlőablak megnyitása",
+    "settings_enabled": "Tankmate Signal engedélyezése",
+    "settings_online_preview": "Elérhető állapot előnézete",
+    "settings_offline_preview": "Offline állapot előnézete"
   },
   "it": {
     "ready": "Messaggio",
@@ -173,11 +182,12 @@
     "settings_disabled": "Disattivato",
     "settings_save_error": "Impossibile salvare le impostazioni. Controlla i permessi del file.",
     "settings_invalid": "Scorciatoia non valida",
-    "settings_dev_mode": "Modalità sviluppatore",
-    "settings_dev_description": "Abilita le notifiche di prova: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Mod",
     "sample_notification": "Notifica di prova",
-    "settings_show_welcome": "Mostra il benvenuto"
+    "settings_show_welcome": "Mostra il benvenuto",
+    "settings_enabled": "Attiva Tankmate Signal",
+    "settings_online_preview": "Anteprima online",
+    "settings_offline_preview": "Anteprima offline"
   },
   "ja": {
     "ready": "メッセージ",
@@ -191,11 +201,12 @@
     "settings_disabled": "無効",
     "settings_save_error": "設定を保存できません。ファイルのアクセス権を確認してください。",
     "settings_invalid": "無効なショートカット",
-    "settings_dev_mode": "開発者モード",
-    "settings_dev_description": "テスト通知を有効化：Ctrl+F9はオンライン、Ctrl+F10はオフライン。",
     "settings_mods": "MOD",
     "sample_notification": "テスト通知",
-    "settings_show_welcome": "ウェルカム画面を表示"
+    "settings_show_welcome": "ウェルカム画面を表示",
+    "settings_enabled": "Tankmate Signal を有効にする",
+    "settings_online_preview": "オンライン通知のプレビュー",
+    "settings_offline_preview": "オフライン通知のプレビュー"
   },
   "ko": {
     "ready": "귓속말",
@@ -209,11 +220,12 @@
     "settings_disabled": "사용 안 함",
     "settings_save_error": "설정을 저장할 수 없습니다. 파일 권한을 확인하세요.",
     "settings_invalid": "잘못된 단축키",
-    "settings_dev_mode": "개발자 모드",
-    "settings_dev_description": "테스트 알림 활성화: Ctrl+F9는 온라인, Ctrl+F10은 오프라인입니다.",
     "settings_mods": "모드",
     "sample_notification": "테스트 알림",
-    "settings_show_welcome": "환영 화면 보기"
+    "settings_show_welcome": "환영 화면 보기",
+    "settings_enabled": "Tankmate Signal 활성화",
+    "settings_online_preview": "접속 알림 미리 보기",
+    "settings_offline_preview": "접속 종료 알림 미리 보기"
   },
   "lt": {
     "ready": "Rašyti",
@@ -227,11 +239,12 @@
     "settings_disabled": "Išjungta",
     "settings_save_error": "Nepavyko išsaugoti nustatymų. Patikrinkite failo teises.",
     "settings_invalid": "Netinkamas derinys",
-    "settings_dev_mode": "Kūrėjo režimas",
-    "settings_dev_description": "Įjungia bandomuosius pranešimus: Ctrl+F9 prisijungus, Ctrl+F10 atsijungus.",
     "settings_mods": "Modifikacijos",
     "sample_notification": "Bandomasis pranešimas",
-    "settings_show_welcome": "Rodyti pasveikinimą"
+    "settings_show_welcome": "Rodyti pasveikinimą",
+    "settings_enabled": "Įjungti „Tankmate Signal“",
+    "settings_online_preview": "Prisijungimo peržiūra",
+    "settings_offline_preview": "Atsijungimo peržiūra"
   },
   "nl": {
     "ready": "Bericht",
@@ -245,11 +258,12 @@
     "settings_disabled": "Uitgeschakeld",
     "settings_save_error": "Instellingen opslaan mislukt. Controleer de bestandsrechten.",
     "settings_invalid": "Ongeldige sneltoets",
-    "settings_dev_mode": "Ontwikkelaarsmodus",
-    "settings_dev_description": "Schakelt testmeldingen in: Ctrl+F9 voor online, Ctrl+F10 voor offline.",
     "settings_mods": "Mods",
     "sample_notification": "Testmelding",
-    "settings_show_welcome": "Welkomstvenster tonen"
+    "settings_show_welcome": "Welkomstvenster tonen",
+    "settings_enabled": "Tankmate Signal inschakelen",
+    "settings_online_preview": "Voorbeeld online",
+    "settings_offline_preview": "Voorbeeld offline"
   },
   "pl": {
     "ready": "Napisz",
@@ -263,11 +277,12 @@
     "settings_disabled": "Wyłączony",
     "settings_save_error": "Nie udało się zapisać ustawień. Sprawdź uprawnienia do pliku.",
     "settings_invalid": "Nieprawidłowy skrót",
-    "settings_dev_mode": "Tryb deweloperski",
-    "settings_dev_description": "Włącza powiadomienia testowe: Ctrl+F9 — online, Ctrl+F10 — offline.",
     "settings_mods": "Mody",
     "sample_notification": "Powiadomienie testowe",
-    "settings_show_welcome": "Pokaż okno powitalne"
+    "settings_show_welcome": "Pokaż okno powitalne",
+    "settings_enabled": "Włącz Tankmate Signal",
+    "settings_online_preview": "Podgląd powiadomienia online",
+    "settings_offline_preview": "Podgląd powiadomienia offline"
   },
   "pt": {
     "ready": "Mensagem",
@@ -281,11 +296,12 @@
     "settings_disabled": "Desativado",
     "settings_save_error": "Não foi possível guardar as definições. Verifique as permissões do ficheiro.",
     "settings_invalid": "Atalho inválido",
-    "settings_dev_mode": "Modo de programador",
-    "settings_dev_description": "Ativa notificações de teste: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Mods",
     "sample_notification": "Notificação de teste",
-    "settings_show_welcome": "Ver boas-vindas"
+    "settings_show_welcome": "Ver boas-vindas",
+    "settings_enabled": "Ativar Tankmate Signal",
+    "settings_online_preview": "Prévia online",
+    "settings_offline_preview": "Prévia offline"
   },
   "ro": {
     "ready": "Mesaj",
@@ -299,11 +315,12 @@
     "settings_disabled": "Dezactivat",
     "settings_save_error": "Setările nu au putut fi salvate. Verifică permisiunile fișierului.",
     "settings_invalid": "Scurtătură invalidă",
-    "settings_dev_mode": "Mod dezvoltator",
-    "settings_dev_description": "Activează notificările de test: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Moduri",
     "sample_notification": "Notificare de test",
-    "settings_show_welcome": "Arată bunul venit"
+    "settings_show_welcome": "Arată bunul venit",
+    "settings_enabled": "Activează Tankmate Signal",
+    "settings_online_preview": "Previzualizare online",
+    "settings_offline_preview": "Previzualizare offline"
   },
   "ru": {
     "ready": "Написать",
@@ -317,11 +334,12 @@
     "settings_disabled": "Отключено",
     "settings_save_error": "Не удалось сохранить настройки. Проверьте права доступа к файлу.",
     "settings_invalid": "Недопустимое сочетание",
-    "settings_dev_mode": "Режим разработчика",
-    "settings_dev_description": "Включает тестовые уведомления: Ctrl+F9 — в сети, Ctrl+F10 — не в сети.",
     "settings_mods": "Моды",
     "sample_notification": "Тестовое уведомление",
-    "settings_show_welcome": "Показать приветствие"
+    "settings_show_welcome": "Показать приветствие",
+    "settings_enabled": "Включить Tankmate Signal",
+    "settings_online_preview": "Показать пример входа",
+    "settings_offline_preview": "Показать пример выхода"
   },
   "sv": {
     "ready": "Meddelande",
@@ -335,11 +353,12 @@
     "settings_disabled": "Avstängd",
     "settings_save_error": "Inställningarna kunde inte sparas. Kontrollera filens behörigheter.",
     "settings_invalid": "Ogiltig genväg",
-    "settings_dev_mode": "Utvecklarläge",
-    "settings_dev_description": "Aktiverar testaviseringar: Ctrl+F9 online, Ctrl+F10 offline.",
     "settings_mods": "Moddar",
     "sample_notification": "Testavisering",
-    "settings_show_welcome": "Visa välkomstfönstret"
+    "settings_show_welcome": "Visa välkomstfönstret",
+    "settings_enabled": "Aktivera Tankmate Signal",
+    "settings_online_preview": "Förhandsvisa online",
+    "settings_offline_preview": "Förhandsvisa offline"
   },
   "th": {
     "ready": "ส่งข้อความ",
@@ -353,11 +372,12 @@
     "settings_disabled": "ปิดใช้งาน",
     "settings_save_error": "บันทึกการตั้งค่าไม่ได้ โปรดตรวจสอบสิทธิ์ของไฟล์",
     "settings_invalid": "ปุ่มลัดไม่ถูกต้อง",
-    "settings_dev_mode": "โหมดนักพัฒนา",
-    "settings_dev_description": "เปิดการแจ้งเตือนทดสอบ: Ctrl+F9 ออนไลน์, Ctrl+F10 ออฟไลน์",
     "settings_mods": "ม็อด",
     "sample_notification": "การแจ้งเตือนทดสอบ",
-    "settings_show_welcome": "แสดงหน้าต้อนรับ"
+    "settings_show_welcome": "แสดงหน้าต้อนรับ",
+    "settings_enabled": "เปิดใช้ Tankmate Signal",
+    "settings_online_preview": "ตัวอย่างการแจ้งเตือนออนไลน์",
+    "settings_offline_preview": "ตัวอย่างการแจ้งเตือนออฟไลน์"
   },
   "tr": {
     "ready": "Mesaj",
@@ -371,11 +391,12 @@
     "settings_disabled": "Devre dışı",
     "settings_save_error": "Ayarlar kaydedilemedi. Dosya izinlerini kontrol edin.",
     "settings_invalid": "Geçersiz kısayol",
-    "settings_dev_mode": "Geliştirici modu",
-    "settings_dev_description": "Test bildirimlerini açar: Ctrl+F9 çevrimiçi, Ctrl+F10 çevrimdışı.",
     "settings_mods": "Modlar",
     "sample_notification": "Test bildirimi",
-    "settings_show_welcome": "Karşılama ekranını göster"
+    "settings_show_welcome": "Karşılama ekranını göster",
+    "settings_enabled": "Tankmate Signal’i etkinleştir",
+    "settings_online_preview": "Çevrimiçi önizlemesi",
+    "settings_offline_preview": "Çevrimdışı önizlemesi"
   },
   "uk": {
     "ready": "Написати",
@@ -389,11 +410,12 @@
     "settings_disabled": "Вимкнено",
     "settings_save_error": "Не вдалося зберегти налаштування. Перевірте права доступу до файлу.",
     "settings_invalid": "Неприпустиме сполучення",
-    "settings_dev_mode": "Режим розробника",
-    "settings_dev_description": "Вмикає тестові сповіщення: Ctrl+F9 — у мережі, Ctrl+F10 — поза мережею.",
     "settings_mods": "Моди",
     "sample_notification": "Тестове сповіщення",
-    "settings_show_welcome": "Показати вітання"
+    "settings_show_welcome": "Показати вітання",
+    "settings_enabled": "Увімкнути Tankmate Signal",
+    "settings_online_preview": "Показати приклад входу",
+    "settings_offline_preview": "Показати приклад виходу"
   },
   "vi": {
     "ready": "Nhắn tin",
@@ -407,11 +429,12 @@
     "settings_disabled": "Đã tắt",
     "settings_save_error": "Không thể lưu cài đặt. Hãy kiểm tra quyền truy cập tệp.",
     "settings_invalid": "Phím tắt không hợp lệ",
-    "settings_dev_mode": "Chế độ nhà phát triển",
-    "settings_dev_description": "Bật thông báo thử nghiệm: Ctrl+F9 trực tuyến, Ctrl+F10 ngoại tuyến.",
     "settings_mods": "Bản mod",
     "sample_notification": "Thông báo thử",
-    "settings_show_welcome": "Hiện màn hình chào mừng"
+    "settings_show_welcome": "Hiện màn hình chào mừng",
+    "settings_enabled": "Bật Tankmate Signal",
+    "settings_online_preview": "Xem trước khi trực tuyến",
+    "settings_offline_preview": "Xem trước khi ngoại tuyến"
   },
   "zh-cn": {
     "ready": "私聊",
@@ -425,11 +448,12 @@
     "settings_disabled": "已禁用",
     "settings_save_error": "无法保存设置。请检查文件权限。",
     "settings_invalid": "无效的快捷键",
-    "settings_dev_mode": "开发者模式",
-    "settings_dev_description": "启用测试通知：Ctrl+F9 为在线，Ctrl+F10 为离线。",
     "settings_mods": "模组",
     "sample_notification": "测试通知",
-    "settings_show_welcome": "显示欢迎界面"
+    "settings_show_welcome": "显示欢迎界面",
+    "settings_enabled": "启用 Tankmate Signal",
+    "settings_online_preview": "预览上线通知",
+    "settings_offline_preview": "预览离线通知"
   },
   "zh-tw": {
     "ready": "私訊",
@@ -443,10 +467,11 @@
     "settings_disabled": "已停用",
     "settings_save_error": "無法儲存設定。請檢查檔案權限。",
     "settings_invalid": "無效的快速鍵",
-    "settings_dev_mode": "開發者模式",
-    "settings_dev_description": "啟用測試通知：Ctrl+F9 為在線，Ctrl+F10 為離線。",
     "settings_mods": "模組",
     "sample_notification": "測試通知",
-    "settings_show_welcome": "顯示歡迎畫面"
+    "settings_show_welcome": "顯示歡迎畫面",
+    "settings_enabled": "啟用 Tankmate Signal",
+    "settings_online_preview": "預覽上線通知",
+    "settings_offline_preview": "預覽離線通知"
   }
 }
