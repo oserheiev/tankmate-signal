@@ -10,6 +10,12 @@
       private var frontlineStyleLabel:TextField;
       private var frontlineError:TextField;
       private var frontlineWelcome:SoundButtonEx;
+      private var wwiiFactsContent:Sprite;
+      private var wwiiFactsState:Object;
+      private var wwiiFactsEnabled:CheckBox;
+      private var wwiiFactsSize:DropdownMenu;
+      private var wwiiFactsSizeLabel:TextField;
+      private var wwiiFactsError:TextField;
       private var innerKeys:Array = [];
       private var tankmateInnerTabs:ButtonBarEx;
       private var tankmateKey:KeyInput;
@@ -27,6 +33,7 @@
       private var tankmateDirty:Boolean = false;
       private static const TANKMATE_LINK:String = "tankmate.signal";
       private static const FRONTLINE_LINK:String = "frontline.settings";
+      private static const WWII_FACTS_LINK:String = "battle.wwii-facts";
       // ViewStack is a small timeline placeholder, not the content rectangle.
       // These are the stock Settings tab dimensions in the bundled movie.
       private static const TANKMATE_CONTENT_WIDTH:Number = 802;
@@ -79,6 +86,21 @@
          if(this.frontlineContent != null)
          {
             this.syncFrontlineControls();
+            if(newPanel)
+            {
+               this.refreshInnerTabs();
+            }
+         }
+      }
+
+      public function as_setWwiiFactsSettings(data:Object) : void
+      {
+         var newPanel:Boolean = this.wwiiFactsState == null;
+         this.wwiiFactsState = data;
+         this.installTankmateTab();
+         if(this.wwiiFactsContent != null)
+         {
+            this.syncWwiiFactsControls();
             if(newPanel)
             {
                this.refreshInnerTabs();
@@ -175,6 +197,7 @@
          this.tankmateContent.addChild(underline);
          this.tankmateWelcome = this.makeWelcomeButton(this.tankmateContent, TANKMATE_LINK);
          this.buildFrontlinePane();
+         this.buildWwiiFactsPane();
          this.refreshInnerTabs();
          this.syncTankmateControls();
       }
@@ -204,6 +227,78 @@
          parent.addChild(button);
          button.addEventListener(ButtonEvent.CLICK, this.onWelcomeClick, false, 0, true);
          return button;
+      }
+
+      private function buildWwiiFactsPane() : void
+      {
+         this.wwiiFactsContent = new Sprite();
+         this.tankmatePane.addChild(this.wwiiFactsContent);
+         this.wwiiFactsEnabled = this.makeTankmateComponent("CheckBox") as CheckBox;
+         this.wwiiFactsEnabled.x = 24;
+         this.wwiiFactsEnabled.y = 62;
+         this.wwiiFactsEnabled.width = 550;
+         this.wwiiFactsContent.addChild(this.wwiiFactsEnabled);
+         this.wwiiFactsEnabled.addEventListener(Event.SELECT, this.onWwiiFactsEnabled, false, 0, true);
+         this.wwiiFactsSizeLabel = this.makeTankmateText();
+         this.wwiiFactsSizeLabel.x = 24;
+         this.wwiiFactsSizeLabel.y = 113;
+         this.wwiiFactsSizeLabel.width = 350;
+         this.wwiiFactsSizeLabel.height = 28;
+         this.wwiiFactsContent.addChild(this.wwiiFactsSizeLabel);
+         this.wwiiFactsSize = this.makeTankmateComponent("DropdownMenuUI") as DropdownMenu;
+         this.wwiiFactsSize.dropdown = "DropdownMenu_ScrollingList";
+         this.wwiiFactsSize.itemRenderer = "DropDownListItemRendererSound";
+         this.wwiiFactsSize.x = 414;
+         this.wwiiFactsSize.y = 110;
+         this.wwiiFactsSize.width = 156;
+         this.wwiiFactsSize.rowCount = 3;
+         this.wwiiFactsSize.dataProvider = new DataProvider([]);
+         this.wwiiFactsContent.addChild(this.wwiiFactsSize);
+         this.wwiiFactsSize.addEventListener(ListEvent.INDEX_CHANGE, this.onWwiiFactsSize, false, 0, true);
+         this.wwiiFactsError = this.makeTankmateText();
+         this.wwiiFactsError.x = 24;
+         this.wwiiFactsError.y = 160;
+         this.wwiiFactsError.width = 550;
+         this.wwiiFactsError.height = 28;
+         this.wwiiFactsError.visible = false;
+         this.wwiiFactsContent.addChild(this.wwiiFactsError);
+         this.syncWwiiFactsControls();
+      }
+
+      private function syncWwiiFactsControls() : void
+      {
+         var data:Object = this.wwiiFactsState;
+         if(data != null)
+         {
+            this.tankmateSync = true;
+            this.wwiiFactsEnabled.label = data.enabledLabel;
+            this.wwiiFactsEnabled.selected = Boolean(data.enabled);
+            this.wwiiFactsSizeLabel.text = data.sizeLabel;
+            if(this.wwiiFactsSize.dataProvider.length == 0)
+            {
+               this.wwiiFactsSize.dataProvider = this.frontlineChoices(data.sizeLabels);
+            }
+            this.wwiiFactsSize.selectedIndex = int(data.size);
+            this.wwiiFactsError.text = data.saveErrorLabel;
+            this.wwiiFactsError.visible = Boolean(data.error);
+            this.tankmateSync = false;
+         }
+      }
+
+      private function onWwiiFactsEnabled(event:Event) : void
+      {
+         if(!this.tankmateSync && this.wwiiFactsState != null)
+         {
+            onSettingsChangeS(WWII_FACTS_LINK, {action:"enabled", value:Boolean(this.wwiiFactsEnabled.selected)});
+         }
+      }
+
+      private function onWwiiFactsSize(event:ListEvent) : void
+      {
+         if(!this.tankmateSync && this.wwiiFactsState != null && event.index >= 0)
+         {
+            onSettingsChangeS(WWII_FACTS_LINK, {action:"size", index:event.index});
+         }
       }
 
       private function setWelcomeLabel(button:SoundButtonEx, label:String) : void
@@ -304,6 +399,11 @@
             this.innerKeys.push("frontline");
             rows.push({label:"Frontline"});
          }
+         if(this.wwiiFactsState != null)
+         {
+            this.innerKeys.push("wwiiFacts");
+            rows.push({label:"WWII Facts"});
+         }
          this.tankmateInnerTabs.dataProvider = new DataProvider(rows);
          this.tankmateInnerTabs.selectedIndex = Math.max(0, this.innerKeys.indexOf(selected));
          this.onInnerTab(null);
@@ -314,6 +414,7 @@
          var selected:String = this.innerKeys[this.tankmateInnerTabs.selectedIndex];
          this.tankmateContent.visible = selected == "tankmate";
          this.frontlineContent.visible = selected == "frontline";
+         this.wwiiFactsContent.visible = selected == "wwiiFacts";
          if(!this.tankmateContent.visible && this.tankmateCapture)
          {
             this.tankmateCapture = false;
@@ -339,11 +440,13 @@
 
       private function installTankmateTab() : void
       {
-         if(tabs.dataProvider == null || (this.tankmateState == null && this.frontlineState == null))
+         if(tabs.dataProvider == null || (this.tankmateState == null && this.frontlineState == null && this.wwiiFactsState == null))
          {
             return;
          }
-         var label:String = this.tankmateState != null ? this.tankmateState.modsLabel : this.frontlineState.modsLabel;
+         var labelState:Object = this.tankmateState != null ? this.tankmateState :
+            (this.frontlineState != null ? this.frontlineState : this.wwiiFactsState);
+         var label:String = labelState.modsLabel;
          var index:int = this.tankmateTabIndex();
          if(index == -1)
          {
@@ -449,7 +552,8 @@
          {
             view.visible = false;
          }
-         if(this.tankmateDirty || (this.frontlineState != null && Boolean(this.frontlineState.dirty)))
+         if(this.tankmateDirty || (this.frontlineState != null && Boolean(this.frontlineState.dirty))
+            || (this.wwiiFactsState != null && Boolean(this.wwiiFactsState.dirty)))
          {
             applyBtn.enabled = true;
          }
@@ -475,6 +579,10 @@
             this.tankmateDeveloper.removeEventListener(Event.SELECT, this.onTankmateDeveloper);
             this.tankmateKey.dispose();
             this.tankmateDeveloper.dispose();
+            this.wwiiFactsEnabled.removeEventListener(Event.SELECT, this.onWwiiFactsEnabled);
+            this.wwiiFactsEnabled.dispose();
+            this.wwiiFactsSize.removeEventListener(ListEvent.INDEX_CHANGE, this.onWwiiFactsSize);
+            this.wwiiFactsSize.dispose();
             this.tankmateWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
             this.frontlineWelcome.removeEventListener(ButtonEvent.CLICK, this.onWelcomeClick);
             this.tankmateWelcome.dispose();

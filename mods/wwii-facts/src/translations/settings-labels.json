@@ -1,0 +1,20 @@
+{
+  "en": {
+    "modsLabel": "Mods",
+    "enabledLabel": "Show historical facts",
+    "sizeLabel": "Card size",
+    "saveErrorLabel": "Could not save settings."
+  },
+  "ru": {
+    "modsLabel": "Моды",
+    "enabledLabel": "Показывать исторические факты",
+    "sizeLabel": "Размер карточки",
+    "saveErrorLabel": "Не удалось сохранить настройки."
+  },
+  "uk": {
+    "modsLabel": "Моди",
+    "enabledLabel": "Показувати історичні факти",
+    "sizeLabel": "Розмір картки",
+    "saveErrorLabel": "Не вдалося зберегти налаштування."
+  }
+}

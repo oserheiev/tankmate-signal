@@ -1,0 +1,12 @@
+<wwii_facts.font>
+  <creation>
+    <sourceFont>Arial</sourceFont>
+    <sourceFontSize>24</sourceFontSize>
+    <effectsMargin>1</effectsMargin>
+    <textureMargin>1</textureMargin>
+    <dropShadow>true</dropShadow>
+    <shadowAlpha>192</shadowAlpha>
+    <unicodeRange>U+0020-U+007E</unicodeRange>
+    <unicodeRange>U+0400-U+04FF</unicodeRange>
+  </creation>
+</wwii_facts.font>
