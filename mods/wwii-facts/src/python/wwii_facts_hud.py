@@ -18,6 +18,7 @@ _REPLAY_HELP_BOTTOM_GAP = 108.0
 _REPLAY_HELP_TOP_GAP = 153.0
 _REPLAY_MIN_AMMO_GAP = 66.0
 _SHADE_TEXTURE = 'gui/maps/icons/wwii-facts/card-shade.png'
+_TEXT_COLOUR = (242, 242, 242)
 
 
 def get_hud_scale(view):
@@ -34,7 +35,7 @@ def _pixel_layout(component):
 def _label(text):
     label = _pixel_layout(GUI.Text(text))
     label.font = 'wwii_facts.font'
-    label.colour = (242, 242, 242, 255)
+    label.colour = _TEXT_COLOUR + (255,)
     return label
 
 
@@ -58,8 +59,10 @@ class FactCard(object):
         self.card_scale = card_scale / 100.0
         self.visible = False
         self.layout = None
+        self.alpha = 255
         self.root = _pixel_layout(GUI.Simple(_SHADE_TEXTURE))
         self.root.materialFX = GUI.Simple.eMaterialFX.BLEND
+        self.root.colour = (255, 255, 255, self.alpha)
         metric = _label(b'')
         font_height = metric.stringDimensions(b'Mg')[1]
         text = message if isinstance(message, bytes) else message.encode('utf-8')
@@ -78,7 +81,7 @@ class FactCard(object):
             self.root.addChild(label, 'line%d' % index)
             self.labels.append((label, line_width * line_scale, line_height * line_scale))
 
-    def show(self, hud_scale, reserve_replay_help=False):
+    def show(self, hud_scale, reserve_replay_help=False, opacity=1.0):
         width, height = GUI.screenResolution()
         if width <= 0 or height <= 0:
             self.hide()
@@ -87,6 +90,12 @@ class FactCard(object):
         if self.layout != layout:
             self._layout(*layout)
             self.layout = layout
+        alpha = int(round(255 * opacity))
+        if self.alpha != alpha:
+            self.alpha = alpha
+            self.root.colour = (255, 255, 255, alpha)
+            for label, _, _ in self.labels:
+                label.colour = _TEXT_COLOUR + (alpha,)
         if not self.visible:
             GUI.addRoot(self.root)
             self.visible = True

@@ -17,8 +17,9 @@ from gui.mods.wwii_facts_store import FactStore, get_language, load_catalog
 _LOG = logging.getLogger('WWII Facts')
 _CONFIG = os.path.join('mods', 'configs', 'wwii_facts.json')
 _RANDOM_RULES = ('ctf', 'domination', 'assault')
-_DISPLAY_SECONDS = 10.0
 _HUD_PERIODS = (ARENA_PERIOD.WAITING, ARENA_PERIOD.PREBATTLE, ARENA_PERIOD.BATTLE)
+_FADE_SECONDS = 1.0
+_FADE_FRAME_INTERVAL = 1.0 / 60.0
 _AMMO_PANEL = BATTLE_VIEW_ALIASES.CONSUMABLES_PANEL
 _ACTIVE = {}
 _ORIGINALS = {}
@@ -49,8 +50,9 @@ class BattleFact(object):
         self.counted = False
         self.enabled = None
         self.replay_sample = False
-        self.remaining = _DISPLAY_SECONDS
+        self.remaining = 0.0
         self.deadline = None
+        self.fade_started = None
 
     def schedule(self, delay=0.1):
         self.callback = BigWorld.callback(delay, self.tick)
@@ -73,7 +75,7 @@ class BattleFact(object):
         self.enabled = enabled
         if not enabled:
             self.stop()
-        elif was_disabled and self.remaining > 0:
+        elif was_disabled:
             self.schedule()
 
     def tick(self):
@@ -86,12 +88,21 @@ class BattleFact(object):
             _LOG.exception('Could not update the historical fact card')
             self.stop()
 
+    def _opacity(self, period, now):
+        if period != ARENA_PERIOD.BATTLE:
+            self.fade_started = None
+            return 1.0
+        if self.fade_started is None:
+            if self.deadline is None:
+                # The window may have been hidden when the countdown ended.
+                return 1.0 if self.remaining > 0 else 0.0
+            if now < self.deadline:
+                return 1.0
+            self.fade_started = now
+        return max(0.0, 1.0 - (now - self.fade_started) / _FADE_SECONDS)
+
     def refresh(self):
         now = BigWorld.time()
-        if self.remaining <= 0 or (self.deadline is not None and now >= self.deadline):
-            self.pause(now)
-            return None
-
         view = self.view
         visitor = view.sessionProvider.arenaVisitor
         arena_type = visitor.getArenaType() if visitor is not None else None
@@ -110,10 +121,16 @@ class BattleFact(object):
 
         if self.store is None:
             self.store = FactStore(_CONFIG, load_catalog())
+            self.remaining = self.store.min_display_seconds
             if self.enabled is None:
                 self.enabled = self.store.enabled
             self.replay_sample = replay is not None and self.store.replay_sample
         if self.enabled is False or (replay is not None and not self.replay_sample):
+            return None
+
+        opacity = self._opacity(period, now)
+        if opacity <= 0:
+            self.pause(now)
             return None
 
         if not (period in _HUD_PERIODS
@@ -139,7 +156,7 @@ class BattleFact(object):
             self.card = FactCard(message, self.store.card_scale)
 
         reserve_help = replay is not None and now < _replay_message_until
-        if self.card.show(get_hud_scale(view), reserve_help):
+        if self.card.show(get_hud_scale(view), reserve_help, opacity):
             if self.deadline is None:
                 self.deadline = now + self.remaining
             if not self.counted and replay is None:
@@ -147,7 +164,7 @@ class BattleFact(object):
                 self.store.record_shown(self.fact_id)
         else:
             self.pause(now)
-        return 0.1
+        return _FADE_FRAME_INTERVAL if self.fade_started is not None else 0.1
 
 
 def _populate(view):

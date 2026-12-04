@@ -10,6 +10,7 @@ _RESOURCE = 'gui/maps/icons/wwii-facts/wwii-facts.json'
 _CONFIG_LOCK = RLock()
 CARD_SCALES = (80, 100, 125)
 DEFAULT_CARD_SCALE = 100
+DEFAULT_MIN_DISPLAY_SECONDS = 10
 
 try:
     _STRING_TYPE = basestring
@@ -51,6 +52,7 @@ def _read_config(path):
 
 
 def _write_config(path, config):
+    config.setdefault('min_display_seconds', DEFAULT_MIN_DISPLAY_SECONDS)
     directory = os.path.dirname(os.path.abspath(path))
     if not os.path.isdir(directory):
         os.makedirs(directory)
@@ -125,6 +127,14 @@ class FactStore(object):
         with _CONFIG_LOCK:
             value = _read_config(self._path).get('card_scale')
             return value if _valid_card_scale(value) else DEFAULT_CARD_SCALE
+
+    @property
+    def min_display_seconds(self):
+        with _CONFIG_LOCK:
+            value = _read_config(self._path).get('min_display_seconds')
+        if isinstance(value, int) and value >= DEFAULT_MIN_DISPLAY_SECONDS:
+            return value
+        return DEFAULT_MIN_DISPLAY_SECONDS
 
     @property
     def welcome_read(self):

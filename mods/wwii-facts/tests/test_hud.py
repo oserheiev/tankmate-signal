@@ -34,6 +34,7 @@ class BattleHudTest(unittest.TestCase):
         self.period = 2
         self.now = 10
         self.enabled = True
+        self.min_display_seconds = 10
         self.replay_sample = False
         self.scale = 125
         self.visible = True
@@ -46,6 +47,7 @@ class BattleHudTest(unittest.TestCase):
         self.callbacks = {}
         self.next_callback = 0
         self.message_room_reserved = []
+        self.opacities = []
 
         class WatcherNotify(list):
             def __iadd__(event, callback):
@@ -85,6 +87,7 @@ class BattleHudTest(unittest.TestCase):
                 store.enabled = self.enabled
                 store.replay_sample = self.replay_sample
                 store.card_scale = self.scale
+                store.min_display_seconds = self.min_display_seconds
 
             def next_fact(store, language):
                 if self.recorded:
@@ -102,10 +105,11 @@ class BattleHudTest(unittest.TestCase):
                 card.text = message
                 card.scale = scale
 
-            def show(card, hud_scale, reserve_replay_help=False):
+            def show(card, hud_scale, reserve_replay_help=False, opacity=1.0):
                 self.message_room_reserved.append(reserve_replay_help)
                 self.shown.append((card.text, card.scale))
                 self.drawn[:] = [card.text]
+                self.opacities.append(opacity)
                 return True
 
             def hide(card):
@@ -159,6 +163,11 @@ class BattleHudTest(unittest.TestCase):
     def advance(self):
         for callback_id in list(self.callbacks):
             self.callbacks.pop(callback_id)()
+
+    def finish_fade(self):
+        self.advance()
+        self.now += 1
+        self.advance()
 
     def test_selects_late_during_countdown_and_restores_same_fact(self):
         self.scale = 80
@@ -234,10 +243,57 @@ class BattleHudTest(unittest.TestCase):
         self.advance()
         self.assertEqual(['First live fact'], self.drawn)
         self.now = 38
-        self.advance()
+        self.finish_fade()
         self.assertEqual([], self.drawn)
         self.assertEqual(['f1'], self.recorded)
         self.assertEqual({}, self.callbacks)
+
+    def test_long_countdown_keeps_card_visible_after_minimum_until_battle_starts(self):
+        self.page._populate()
+        self.advance()
+        self.now = 29
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+
+        self.now = 30
+        self.period = 3
+        self.finish_fade()
+        self.assertEqual([], self.drawn)
+        self.assertEqual({}, self.callbacks)
+        self.assertEqual(['f1'], self.recorded)
+
+    def test_card_returns_during_countdown_even_after_minimum_was_seen(self):
+        self.page._populate()
+        self.advance()
+        self.now = 21
+        self.accessible = False
+        handler, = self.accessibility_handlers
+        handler(False)
+        self.assertEqual([], self.drawn)
+
+        self.now = 25
+        self.accessible = True
+        handler(True)
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.period = 3
+        self.finish_fade()
+        self.assertEqual([], self.drawn)
+        self.assertEqual(['f1'], self.recorded)
+
+    def test_uses_configured_minimum_when_countdown_is_shorter(self):
+        self.min_display_seconds = 16
+        self.page._populate()
+        self.advance()
+
+        self.period = 3
+        self.now = 25
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.now = 26
+        self.finish_fade()
+        self.assertEqual([], self.drawn)
+        self.assertEqual(['f1'], self.recorded)
 
     def test_loss_of_window_accessibility_pauses_even_without_background_ticks(self):
         self.now = 22
@@ -261,7 +317,7 @@ class BattleHudTest(unittest.TestCase):
         self.advance()
         self.assertEqual(['First live fact'], self.drawn)
         self.now = 53
-        self.advance()
+        self.finish_fade()
         self.assertEqual([], self.drawn)
         self.assertEqual(['f1'], self.recorded)
 
@@ -343,8 +399,27 @@ class BattleHudTest(unittest.TestCase):
         self.advance()
         self.assertEqual(['Fixed replay sample'], self.drawn)
         self.now = 34
+        self.finish_fade()
+        self.assertEqual([], self.drawn)
+
+    def test_completed_hold_fades_linearly_before_the_card_is_removed(self):
+        self.page._populate()
+        self.advance()
+        self.now = 29
+        self.advance()
+        self.assertEqual(1.0, self.opacities[-1])
+
+        self.period = 3
+        self.now = 30
+        self.advance()
+        self.now = 30.5
+        self.advance()
+        self.assertEqual(['First live fact'], self.drawn)
+        self.assertAlmostEqual(0.5, self.opacities[-1])
+        self.now = 31
         self.advance()
         self.assertEqual([], self.drawn)
+        self.assertEqual({}, self.callbacks)
 
     def test_replay_card_returns_to_its_normal_position_after_native_message_fades(self):
         self.replay = True
@@ -394,6 +469,15 @@ class CardLayoutTest(unittest.TestCase):
                                          addRoot=self.roots.append, delRoot=self.roots.remove),
             'helpers.gui_utils': types.SimpleNamespace(setPixMode=lambda component: None),
         })
+
+    def test_fades_text_and_backdrop_together(self):
+        card = self.hud.FactCard('A historical fact', 100)
+        self.assertTrue(card.show(1.0, opacity=0.5))
+        self.assertEqual(128, card.root.colour[3])
+        self.assertTrue(all(label.colour[3] == 128 for label, _, _ in card.labels))
+        self.assertTrue(card.show(1.0))
+        self.assertEqual(255, card.root.colour[3])
+        self.assertTrue(all(label.colour[3] == 255 for label, _, _ in card.labels))
 
     def test_scales_panel_and_font_and_keeps_card_above_consumables(self):
         widths = []

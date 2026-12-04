@@ -163,6 +163,21 @@ class FactStoreTest(unittest.TestCase):
                 self.write_config({'card_scale': value})
                 self.assertEqual(self.make_store().card_scale, 100)
 
+    def test_minimum_display_time_defaults_to_ten_and_accepts_larger_integers(self):
+        self.assertEqual(self.make_store().min_display_seconds, 10)
+        for value, expected in ((8, 10), (10, 10), (16, 16), ('16', 10), (True, 10), (16.5, 10)):
+            with self.subTest(value=value):
+                self.write_config({'min_display_seconds': value})
+                self.assertEqual(self.make_store().min_display_seconds, expected)
+
+    def test_config_initializes_the_minimum_and_preserves_a_custom_value(self):
+        self.make_store().set_preferences(True, 100)
+        config = json.loads(self.path.read_text(encoding='utf-8'))
+        self.assertEqual(config['min_display_seconds'], 10)
+        self.write_config({'min_display_seconds': 18})
+        self.make_store().set_preferences(False, 80)
+        self.assertEqual(self.make_store().min_display_seconds, 18)
+
     def test_invalid_card_size_preserves_existing_preferences(self):
         facts = self.make_store()
         facts.set_preferences(True, 125)
