@@ -1,8 +1,9 @@
 import importlib.util
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 SOURCE = Path(__file__).resolve().parents[1] / 'src' / 'python' / 'tankmate_battle_pm.py'
@@ -96,6 +97,60 @@ class PrivateHistoryTests(unittest.TestCase):
         history.merge(10, [('server-id', 11, line)])
 
         self.assertEqual(history.lines(10), [line, line])
+
+
+class BattleMessengerSetupTests(unittest.TestCase):
+    def test_populate_preserves_the_native_battle_chat_recipient(self):
+        class BattleMessengerView:
+            def _populate(self):
+                self._BattleMessengerView__receiverIndex = 0
+                self._BattleMessengerView__receivers = [
+                    (0, SimpleNamespace(name='team'), None),
+                    (1, SimpleNamespace(name='common'), None),
+                ]
+
+            _BattleMessengerView__isReceiverAvailable = Mock(return_value=True)
+            as_changeReceiverS = Mock()
+            _dispose = Mock()
+            sendMessageToChannel = Mock()
+
+        class PlayerMenuHandler:
+            _generateOptions = Mock()
+
+        class ChannelComponent:
+            setController = removeController = minimize = setLastUnsentMessage = Mock()
+
+        module = load_battle_pm()
+        modules = {
+            'BigWorld': Mock(),
+            'PlayerEvents': Mock(),
+            'gui.Scaleform.daapi.view.battle.classic': SimpleNamespace(
+                player_menu_handler=SimpleNamespace(PlayerMenuHandler=PlayerMenuHandler, _OPTIONS_HANDLERS={})),
+            'gui.shared': Mock(),
+            'helpers': Mock(getClientLanguage=lambda: 'en'),
+            'messenger.gui.Scaleform': Mock(),
+            'messenger.gui.Scaleform.view.battle.messenger_view': SimpleNamespace(BattleMessengerView=BattleMessengerView),
+            'messenger.gui.Scaleform.view.lobby.ChannelComponent': SimpleNamespace(ChannelComponent=ChannelComponent),
+            'messenger.m_constants': SimpleNamespace(
+                BATTLE_CHANNEL=SimpleNamespace(COMMON=SimpleNamespace(name='common')), USER_TAG=Mock()),
+            'messenger.proto.events': Mock(),
+            'messenger.proto.interfaces': SimpleNamespace(ISearchHandler=object),
+            'messenger.proto.shared_find_criteria': Mock(),
+            'messenger.proto.xmpp.entities': Mock(),
+            'messenger.proto.xmpp.xmpp_search_processors': Mock(),
+            'messenger.storage': Mock(),
+            'skeletons.gui.game_control': Mock(),
+        }
+        with patch.dict(sys.modules, modules), patch.object(module.BattlePrivateMessages, 'listen'), \
+                patch.object(module.BattlePrivateMessages, 'attach') as attach:
+            self.addCleanup(module.install(Mock(), lambda: False, Mock()))
+            view = BattleMessengerView()
+
+            view._populate()
+
+        self.assertEqual(view._BattleMessengerView__receiverIndex, 0)
+        view.as_changeReceiverS.assert_not_called()
+        attach.assert_called_once_with(view)
 
 
 class PrivateMessageRoutingTests(unittest.TestCase):

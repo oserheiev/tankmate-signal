@@ -389,7 +389,7 @@ def install(get_proto, is_replay, log, active_view=None):
     from messenger.gui.Scaleform import FILL_COLORS
     from messenger.gui.Scaleform.view.battle.messenger_view import BattleMessengerView
     from messenger.gui.Scaleform.view.lobby.ChannelComponent import ChannelComponent
-    from messenger.m_constants import BATTLE_CHANNEL, USER_TAG
+    from messenger.m_constants import USER_TAG
     from messenger.proto.events import g_messengerEvents
     from messenger.proto.interfaces import ISearchHandler
     from messenger.proto.shared_find_criteria import FriendsFindCriteria
@@ -466,13 +466,6 @@ def install(get_proto, is_replay, log, active_view=None):
 
     def populate(original, view):
         original(view)
-        if not is_replay():
-            for index, (_, settings, _) in enumerate(view._BattleMessengerView__receivers):
-                if (settings is not None and settings.name == BATTLE_CHANNEL.COMMON.name
-                        and view._BattleMessengerView__isReceiverAvailable(index)):
-                    view._BattleMessengerView__receiverIndex = index
-                    view.as_changeReceiverS(index)
-                    break
         pm.attach(view)
 
     def dispose(original, view):
