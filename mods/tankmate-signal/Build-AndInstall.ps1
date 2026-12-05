@@ -94,7 +94,7 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
     $border = '#C1AA79'
     if ($State.EndsWith('-hover')) { $background = '#99763D'; $border = '#E0C58D' }
     if ($State -eq 'sent') { $background = '#26372C'; $foreground = '#B4D6AE'; $border = '#54754E' }
-    if ($State -eq 'failed') { $foreground = '#F19286' }
+    if ($State -eq 'failed') { $background = '#612D2C'; $foreground = '#FFE4DF'; $border = '#B96B63' }
     if ($State -in @('pending', 'unavailable')) {
         $background = '#282829'; $foreground = '#AAA9A6'; $border = '#545250'
     }
@@ -112,10 +112,8 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
         )
         $outline.AddPolygon($points)
         $outline.CloseFigure()
-        if ($State -ne 'failed') {
-            $graphics.FillPath($fillBrush, $outline)
-            $graphics.DrawPath($borderPen, $outline)
-        }
+        $graphics.FillPath($fillBrush, $outline)
+        $graphics.DrawPath($borderPen, $outline)
         while ($graphics.MeasureString($Text, $font).Width -gt 122 -and $font.Size -gt 10) {
             $nextSize = $font.Size - 0.5
             $font.Dispose()
