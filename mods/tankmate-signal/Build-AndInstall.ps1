@@ -94,6 +94,10 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
     $border = '#C1AA79'
     if ($State.EndsWith('-hover')) { $background = '#99763D'; $border = '#E0C58D' }
     if ($State -eq 'sent') { $background = '#26372C'; $foreground = '#B4D6AE'; $border = '#54754E' }
+    if ($State -in @('retry', 'retry-hover')) {
+        $background = '#612D2C'; $foreground = '#FFE4DF'; $border = '#B96B63'
+        if ($State -eq 'retry-hover') { $background = '#793A36'; $border = '#D58B81' }
+    }
     if ($State -in @('pending', 'unavailable')) {
         $background = '#282829'; $foreground = '#AAA9A6'; $border = '#545250'
     }
