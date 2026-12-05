@@ -202,9 +202,24 @@ class WhisperButton(object):
             _log('whisper skipped: could not open a private chat session')
             return False
         message_key = 'message' if _visible_scene() == 'battle' else 'message_hangar'
-        xmpp.messages.sendChatMessage(makeContactJID(db_id), _whisper_strings()[message_key])
-        _log('whisper handed to private chat')
-        return True
+        body = _whisper_strings()[message_key]
+        own_id = getPlayerDatabaseID()
+        accepted = []
+
+        def on_message_received(message, channel):
+            if message.accountDBID == own_id and channel.getID().getDatabaseID() == db_id:
+                accepted.append(True)
+
+        # The sender returns None even on success. The client emits the local echo
+        # synchronously after accepting an outgoing message through its filters.
+        events = g_messengerEvents.channels
+        events.onMessageReceived += on_message_received
+        try:
+            xmpp.messages.sendChatMessage(makeContactJID(db_id), body)
+        finally:
+            events.onMessageReceived -= on_message_received
+        _log('whisper accepted by private chat' if accepted else 'whisper was not accepted by private chat')
+        return bool(accepted)
 
 
 def _language_candidates():
