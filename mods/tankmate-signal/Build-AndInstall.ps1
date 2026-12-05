@@ -94,10 +94,7 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
     $border = '#C1AA79'
     if ($State.EndsWith('-hover')) { $background = '#99763D'; $border = '#E0C58D' }
     if ($State -eq 'sent') { $background = '#26372C'; $foreground = '#B4D6AE'; $border = '#54754E' }
-    if ($State -in @('retry', 'retry-hover')) {
-        $background = '#612D2C'; $foreground = '#FFE4DF'; $border = '#B96B63'
-        if ($State -eq 'retry-hover') { $background = '#793A36'; $border = '#D58B81' }
-    }
+    if ($State -eq 'failed') { $foreground = '#F19286' }
     if ($State -in @('pending', 'unavailable')) {
         $background = '#282829'; $foreground = '#AAA9A6'; $border = '#545250'
     }
@@ -115,8 +112,10 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
         )
         $outline.AddPolygon($points)
         $outline.CloseFigure()
-        $graphics.FillPath($fillBrush, $outline)
-        $graphics.DrawPath($borderPen, $outline)
+        if ($State -ne 'failed') {
+            $graphics.FillPath($fillBrush, $outline)
+            $graphics.DrawPath($borderPen, $outline)
+        }
         while ($graphics.MeasureString($Text, $font).Width -gt 122 -and $font.Size -gt 10) {
             $nextSize = $font.Size - 0.5
             $font.Dispose()
@@ -125,7 +124,8 @@ function Write-WhisperTexture([string] $Text, [string] $State, [string] $Path) {
         if ($graphics.MeasureString($Text, $font).Width -gt 122) { throw "Button label is too wide: '$Text'." }
         $format.Alignment = [Drawing.StringAlignment]::Center
         $format.LineAlignment = [Drawing.StringAlignment]::Center
-        $graphics.DrawString($Text, $font, $textBrush, [Drawing.RectangleF]::new(27, 8, 124, 30), $format)
+        $labelTop = if ($State -eq 'failed') { 27 } else { 8 }
+        $graphics.DrawString($Text, $font, $textBrush, [Drawing.RectangleF]::new(27, $labelTop, 124, 30), $format)
         $bitmap.Save($Path, [Drawing.Imaging.ImageFormat]::Png)
     } finally {
         $font.Dispose()
@@ -284,10 +284,10 @@ try {
     foreach ($language in $labels.PSObject.Properties) {
         $locale = $language.Name
         $translation = $whisperLabels.$locale
-        foreach ($key in @('ready', 'sent', 'retry', 'pending', 'unavailable', 'message', 'message_hangar')) {
+        foreach ($key in @('ready', 'sent', 'failed', 'pending', 'unavailable', 'message', 'message_hangar')) {
             if ([string]::IsNullOrWhiteSpace($translation.$key)) { throw "Missing whisper translation '$locale.$key'." }
         }
-        foreach ($state in @('ready', 'ready-hover', 'sent', 'retry', 'retry-hover', 'pending', 'unavailable')) {
+        foreach ($state in @('ready', 'ready-hover', 'sent', 'failed', 'pending', 'unavailable')) {
             $asset = "$textureRoot/whisper-$locale-$state.png"
             $statusImages[$asset] = [IO.Path]::GetTempFileName()
             $labelKey = $state.Replace('-hover', '')

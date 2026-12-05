@@ -2,7 +2,7 @@
   "cs": {
     "ready": "Napsat",
     "sent": "Odesláno",
-    "retry": "Neodesláno",
+    "failed": "Nelze odeslat",
     "pending": "Hledání…",
     "unavailable": "Nenalezen",
     "message": "Chceš do čety? Právě jsem v bitvě.",
@@ -21,7 +21,7 @@
   "da": {
     "ready": "Skriv",
     "sent": "Sendt",
-    "retry": "Ikke sendt",
+    "failed": "Kunne ikke sende",
     "pending": "Søger…",
     "unavailable": "Ikke fundet",
     "message": "Vil du spille i deling? Jeg er i kamp lige nu.",
@@ -40,7 +40,7 @@
   "de": {
     "ready": "Nachricht",
     "sent": "Gesendet",
-    "retry": "Nicht gesendet",
+    "failed": "Senden fehlgeschlagen",
     "pending": "Suche…",
     "unavailable": "Nicht gefunden",
     "message": "Lust auf einen Zug? Ich bin gerade im Gefecht.",
@@ -59,7 +59,7 @@
   "en": {
     "ready": "Whisper",
     "sent": "Sent",
-    "retry": "Not sent",
+    "failed": "Couldn’t send",
     "pending": "Looking up…",
     "unavailable": "Not found",
     "message": "Want to platoon? I'm in battle now.",
@@ -78,7 +78,7 @@
   "es": {
     "ready": "Mensaje",
     "sent": "Enviado",
-    "retry": "No enviado",
+    "failed": "No se pudo enviar",
     "pending": "Buscando…",
     "unavailable": "No encontrado",
     "message": "¿Quieres formar un pelotón? Ahora estoy en batalla.",
@@ -97,7 +97,7 @@
   "et": {
     "ready": "Kirjuta",
     "sent": "Saadetud",
-    "retry": "Saatmata",
+    "failed": "Saatmine nurjus",
     "pending": "Otsimine…",
     "unavailable": "Ei leitud",
     "message": "Kas mängime rühmas? Olen praegu lahingus.",
@@ -116,7 +116,7 @@
   "fi": {
     "ready": "Viesti",
     "sent": "Lähetetty",
-    "retry": "Ei lähetetty",
+    "failed": "Lähetys epäonnistui",
     "pending": "Etsitään…",
     "unavailable": "Ei löytynyt",
     "message": "Haluatko joukkueeseen? Olen nyt taistelussa.",
@@ -135,7 +135,7 @@
   "fr": {
     "ready": "Message",
     "sent": "Envoyé",
-    "retry": "Non envoyé",
+    "failed": "Envoi impossible",
     "pending": "Recherche…",
     "unavailable": "Introuvable",
     "message": "Tu veux jouer en peloton ? Je suis en bataille.",
@@ -154,7 +154,7 @@
   "hu": {
     "ready": "Üzenet",
     "sent": "Elküldve",
-    "retry": "Nincs elküldve",
+    "failed": "Sikertelen küldés",
     "pending": "Keresés…",
     "unavailable": "Nincs találat",
     "message": "Van kedved szakaszban játszani? Most csatában vagyok.",
@@ -173,7 +173,7 @@
   "it": {
     "ready": "Messaggio",
     "sent": "Inviato",
-    "retry": "Non inviato",
+    "failed": "Invio non riuscito",
     "pending": "Ricerca…",
     "unavailable": "Non trovato",
     "message": "Vuoi giocare in plotone? Ora sono in battaglia.",
@@ -192,7 +192,7 @@
   "ja": {
     "ready": "メッセージ",
     "sent": "送信済み",
-    "retry": "未送信",
+    "failed": "送信できませんでした",
     "pending": "検索中…",
     "unavailable": "該当なし",
     "message": "小隊を組みませんか？今は戦闘中です。",
@@ -211,7 +211,7 @@
   "ko": {
     "ready": "귓속말",
     "sent": "전송 완료",
-    "retry": "전송 안 됨",
+    "failed": "전송 실패",
     "pending": "검색 중…",
     "unavailable": "찾을 수 없음",
     "message": "소대 플레이할까요? 지금은 전투 중이에요.",
@@ -230,7 +230,7 @@
   "lt": {
     "ready": "Rašyti",
     "sent": "Išsiųsta",
-    "retry": "Neišsiųsta",
+    "failed": "Nepavyko išsiųsti",
     "pending": "Ieškoma…",
     "unavailable": "Nerasta",
     "message": "Gal žaidžiame būryje? Dabar esu mūšyje.",
@@ -249,7 +249,7 @@
   "nl": {
     "ready": "Bericht",
     "sent": "Verzonden",
-    "retry": "Niet verzonden",
+    "failed": "Verzenden mislukt",
     "pending": "Zoeken…",
     "unavailable": "Niet gevonden",
     "message": "Zin om in een peloton te spelen? Ik zit nu in een gevecht.",
@@ -268,7 +268,7 @@
   "pl": {
     "ready": "Napisz",
     "sent": "Wysłano",
-    "retry": "Nie wysłano",
+    "failed": "Nie udało się wysłać",
     "pending": "Szukanie…",
     "unavailable": "Nie znaleziono",
     "message": "Chcesz zagrać w plutonie? Jestem teraz w bitwie.",
@@ -287,7 +287,7 @@
   "pt": {
     "ready": "Mensagem",
     "sent": "Enviada",
-    "retry": "Não enviada",
+    "failed": "Falha ao enviar",
     "pending": "Procurando…",
     "unavailable": "Não encontrado",
     "message": "Quer jogar em pelotão? Estou em batalha agora.",
@@ -306,7 +306,7 @@
   "ro": {
     "ready": "Mesaj",
     "sent": "Trimis",
-    "retry": "Netrimis",
+    "failed": "Trimitere eșuată",
     "pending": "Se caută…",
     "unavailable": "Nu a fost găsit",
     "message": "Vrei să jucăm în pluton? Acum sunt în luptă.",
@@ -325,7 +325,7 @@
   "ru": {
     "ready": "Написать",
     "sent": "Отправлено",
-    "retry": "Не отправлено",
+    "failed": "Не удалось отправить",
     "pending": "Поиск…",
     "unavailable": "Не найден",
     "message": "Хочешь сыграть взводом? Я сейчас в бою.",
@@ -344,7 +344,7 @@
   "sv": {
     "ready": "Meddelande",
     "sent": "Skickat",
-    "retry": "Inte skickat",
+    "failed": "Kunde inte skicka",
     "pending": "Söker…",
     "unavailable": "Hittades inte",
     "message": "Vill du spela i pluton? Jag är i strid just nu.",
@@ -363,7 +363,7 @@
   "th": {
     "ready": "ส่งข้อความ",
     "sent": "ส่งแล้ว",
-    "retry": "ไม่ได้ส่ง",
+    "failed": "ส่งไม่สำเร็จ",
     "pending": "กำลังค้นหา…",
     "unavailable": "ไม่พบผู้เล่น",
     "message": "เล่นเป็นหมวดรถถังด้วยกันไหม? ตอนนี้ฉันอยู่ในการรบ",
@@ -382,7 +382,7 @@
   "tr": {
     "ready": "Mesaj",
     "sent": "Gönderildi",
-    "retry": "Gönderilmedi",
+    "failed": "Gönderilemedi",
     "pending": "Aranıyor…",
     "unavailable": "Bulunamadı",
     "message": "Takım oynamak ister misin? Şu an savaştayım.",
@@ -401,7 +401,7 @@
   "uk": {
     "ready": "Написати",
     "sent": "Надіслано",
-    "retry": "Не надіслано",
+    "failed": "Не вдалося надіслати",
     "pending": "Пошук…",
     "unavailable": "Не знайдено",
     "message": "Хочеш зіграти взводом? Я зараз у бою.",
@@ -420,7 +420,7 @@
   "vi": {
     "ready": "Nhắn tin",
     "sent": "Đã gửi",
-    "retry": "Chưa gửi",
+    "failed": "Không gửi được",
     "pending": "Đang tìm…",
     "unavailable": "Không tìm thấy",
     "message": "Bạn muốn chơi trung đội không? Mình đang trong trận.",
@@ -439,7 +439,7 @@
   "zh-cn": {
     "ready": "私聊",
     "sent": "已发送",
-    "retry": "未发送",
+    "failed": "发送失败",
     "pending": "查找中…",
     "unavailable": "未找到",
     "message": "要一起组队吗？我现在正在战斗中。",
@@ -458,7 +458,7 @@
   "zh-tw": {
     "ready": "私訊",
     "sent": "已傳送",
-    "retry": "未傳送",
+    "failed": "傳送失敗",
     "pending": "搜尋中…",
     "unavailable": "找不到玩家",
     "message": "要一起組隊嗎？我現在正在戰鬥中。",

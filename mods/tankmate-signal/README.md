@@ -6,7 +6,7 @@ Tankmate Signal shows a plate and plays a chime when a friend comes online or go
 
 While the game is minimized, alerts pause and every friend status change is queued. The queued alerts appear in order when you restore the game and the hangar or battle HUD is visible.
 
-Online alerts include a message button in the Garage and battle. Hold Ctrl to use the mouse during battle, or press **Ctrl+T** while the alert is visible to message the player on the most recently displayed alert. Holding the shortcut sends once. The button shows **Sent** after the client accepts the message for sending. If the client rejects it, **Not sent** lets you retry. Hovering over the button keeps the alert visible while you use it.
+Online alerts include a message button in the Garage and battle. Hold Ctrl to use the mouse during battle, or press **Ctrl+T** while the alert is visible to message the player on the most recently displayed alert. Holding the shortcut sends once. After the client accepts the message for sending, the alert shows **Sent**. If the client rejects it, the button and shortcut hint give way to the red **Couldn’t send** label. Hovering over the active button keeps the alert visible while you use it.
 
 Notifications use an angular panel with a profile silhouette, colored status indicator, and a bronze message area. Clan tags appear beside the nickname when available from the game's contact data.
 

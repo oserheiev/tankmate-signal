@@ -331,7 +331,7 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual(component.textureName, self.mod._whisper_texture("sent"))
         self.assertEqual(self.message_received, [])
 
-    def test_native_rejection_shows_not_sent_and_allows_retry(self):
+    def test_native_rejection_shows_failure_and_disables_the_button(self):
         self.messages.sendChatMessage.side_effect = None
         self.messages.sendChatMessage.return_value = None
         button = self.mod.WhisperButton(self.friend_key)
@@ -339,15 +339,17 @@ class WhisperTests(unittest.TestCase):
 
         button.handleMouseClickEvent(component)
 
-        self.assertEqual(component.textureName, self.mod._whisper_texture("retry"))
-        self.assertEqual(self.mod._whisper_strings()["retry"], "Not sent")
+        self.assertEqual(component.textureName, self.mod._whisper_texture("failed"))
+        self.assertEqual(self.mod._whisper_strings()["failed"], "Couldn’t send")
+        self.mod.getClientLanguage.return_value = "ru"
+        self.assertEqual(self.mod._whisper_strings()["failed"], "Не удалось отправить")
         self.assertEqual(self.message_received, [])
 
         self.messages.sendChatMessage.side_effect = self.echo_whisper
         button.handleMouseClickEvent(component)
 
-        self.assertEqual(component.textureName, self.mod._whisper_texture("sent"))
-        self.assertEqual(self.messages.sendChatMessage.call_count, 2)
+        self.assertEqual(button.state, "failed")
+        self.assertEqual(self.messages.sendChatMessage.call_count, 1)
 
     def test_unrelated_message_events_do_not_confirm_the_whisper(self):
         def unrelated_messages(jid, body):
@@ -359,7 +361,7 @@ class WhisperTests(unittest.TestCase):
 
         button.handleMouseClickEvent(Mock())
 
-        self.assertEqual(button.state, "retry")
+        self.assertEqual(button.state, "failed")
         self.assertEqual(self.message_received, [])
 
     def test_sender_exception_removes_listener_and_shows_not_sent(self):
@@ -369,7 +371,7 @@ class WhisperTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             button.handleMouseClickEvent(Mock())
 
-        self.assertEqual(button.state, "retry")
+        self.assertEqual(button.state, "failed")
         self.assertEqual(self.message_received, [])
 
     def test_offline_friend_message_is_handed_to_private_chat(self):
@@ -412,7 +414,7 @@ class WhisperTests(unittest.TestCase):
         catalog = json.loads((TRANSLATIONS / "whisper-labels.json").read_text(encoding="utf-8"))
         languages = json.loads((TRANSLATIONS / "status-labels.json").read_text(encoding="utf-8"))
         self.assertEqual(set(catalog), set(languages))
-        required = {"ready", "sent", "retry", "pending", "unavailable", "message", "message_hangar",
+        required = {"ready", "sent", "failed", "pending", "unavailable", "message", "message_hangar",
                     "settings_hotkey", "settings_disabled", "settings_invalid", "settings_save_error",
                     "settings_enabled", "settings_online_preview", "settings_offline_preview", "settings_mods", "settings_show_welcome",
                     "sample_notification"}
@@ -445,7 +447,7 @@ class WhisperInputTests(unittest.TestCase):
         self.mod.GUI.mcursor = Mock(return_value=self.cursor)
         self.original = Mock(return_value=False)
         self.mod._original_handle_key_event = self.original
-        self.popup = SimpleNamespace(whisper=Mock(), whisper_action=Mock(),
+        self.popup = SimpleNamespace(whisper=Mock(), whisper_action=Mock(state="ready"),
                                      whisper_bounds=(900, 500, 1020, 580),
                                      paused_at=None, expires_at=5.0)
         self.mod._visible_popups.append(self.popup)
@@ -489,7 +491,7 @@ class WhisperInputTests(unittest.TestCase):
         self.mod._load_settings = Mock()
         self.mod._whisper_hotkey = (20, {"CTRL"})
         self.mod.BigWorld.isKeyDown = lambda key: key == self.mod.Keys.KEY_LCONTROL
-        latest = SimpleNamespace(whisper=Mock(), whisper_action=Mock(), paused_at=None, expires_at=5.0)
+        latest = SimpleNamespace(whisper=Mock(), whisper_action=Mock(state="ready"), paused_at=None, expires_at=5.0)
         self.mod._visible_popups.append(latest)
         down = SimpleNamespace(key=20, isKeyDown=lambda: True)
         up = SimpleNamespace(key=20, isKeyDown=lambda: False)
@@ -499,6 +501,21 @@ class WhisperInputTests(unittest.TestCase):
         self.assertTrue(self.mod._handle_key_event(up))
 
         latest.whisper_action.handleMouseClickEvent.assert_called_once_with(latest.whisper)
+        self.popup.whisper_action.handleMouseClickEvent.assert_not_called()
+
+    def test_failure_label_does_not_capture_clicks_or_redirect_the_hotkey(self):
+        self.mod._whisper_hotkey = (20, {"CTRL"})
+        self.mod.BigWorld.isKeyDown = lambda key: key == self.mod.Keys.KEY_LCONTROL
+        failed = SimpleNamespace(whisper=Mock(), whisper_action=Mock(state="failed"),
+                                 whisper_bounds=self.popup.whisper_bounds, paused_at=None, expires_at=5.0)
+        self.mod._visible_popups.insert(0, failed)
+        self.popup.whisper_bounds = (100, 500, 220, 580)
+
+        self.assertFalse(self.mod._handle_key_event(self.event(True)))
+        self.assertFalse(self.mod._handle_key_event(self.event(False)))
+        self.mod._visible_popups.reverse()
+        self.assertFalse(self.mod._handle_key_event(SimpleNamespace(key=20, isKeyDown=lambda: True)))
+        failed.whisper_action.handleMouseClickEvent.assert_not_called()
         self.popup.whisper_action.handleMouseClickEvent.assert_not_called()
 
     def test_disabled_mod_passes_the_whisper_hotkey_to_the_game(self):

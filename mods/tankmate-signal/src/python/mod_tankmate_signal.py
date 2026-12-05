@@ -164,17 +164,15 @@ _xmpp = proto_getter(PROTO_TYPE.XMPP)
 class WhisperButton(object):
     def __init__(self, friend_key):
         self.friend_key = friend_key
-        self.used = False
         self.state = 'ready'
 
     def handleMouseClickEvent(self, component, _position=None):
-        if not self.used and self.state not in ('pending', 'unavailable'):
+        if self.state == 'ready':
             _log('whisper button clicked')
             try:
-                self.used = self._send_whisper()
-                self.state = 'sent' if self.used else 'retry'
+                self.state = 'sent' if self._send_whisper() else 'failed'
             except Exception:
-                self.state = 'retry'
+                self.state = 'failed'
                 _log('whisper attempt failed')
                 traceback.print_exc()
             component.textureName = _whisper_texture(self.state)
@@ -258,7 +256,7 @@ def _localized_strings(catalog):
 
 
 def _whisper_texture(state, hovered=False):
-    suffix = state + '-hover' if state in ('ready', 'retry') and hovered else state
+    suffix = 'ready-hover' if state == 'ready' and hovered else state
     for candidate in _language_candidates():
         texture = _PLATE_TEXTURE_ROOT + 'whisper-' + candidate + '-' + suffix + '.png'
         if ResMgr.isFile(texture):
@@ -663,9 +661,9 @@ class NotificationPlate(object):
         if self.whisper_action is not None:
             hovered = _whisper_under_cursor() is self
             self.whisper.textureName = _whisper_texture(self.whisper_action.state, hovered)
-            self.whisper_hint.visible = bool(_whisper_hotkey_label) and self.whisper_action.state in ('ready', 'retry')
+            self.whisper_hint.visible = bool(_whisper_hotkey_label) and self.whisper_action.state == 'ready'
             self.keycap.visible = self.whisper_hint.visible
-            if hovered and not self.whisper_action.used:
+            if hovered:
                 self.expires_at += frame_delta
         self.entry_elapsed = min(_ENTER_DURATION,
                                  self.entry_elapsed + min(frame_delta, _MAX_ENTRY_STEP))
@@ -720,7 +718,9 @@ def _whisper_under_cursor():
     y = (1.0 - cursor_y) * height / 2.0
     now = BigWorld.time()
     for popup in reversed(_visible_popups):
-        if popup.whisper_bounds is None or popup.paused_at is not None or now >= popup.expires_at:
+        if popup.whisper_action is None or popup.whisper_bounds is None or popup.paused_at is not None or now >= popup.expires_at:
+            continue
+        if popup.whisper_action.state != 'ready':
             continue
         left, top, right, bottom = popup.whisper_bounds
         slant = _ACTION_SLANT / _WHISPER_WIDTH * (right - left) * (bottom - y) / (bottom - top)
@@ -749,6 +749,8 @@ def _handle_key_event(event):
                 now = BigWorld.time()
                 for popup in reversed(_visible_popups):
                     if popup.whisper_action is not None and popup.paused_at is None and now < popup.expires_at:
+                        if popup.whisper_action.state != 'ready':
+                            break
                         _whisper_hotkey_down = True
                         popup.whisper_action.handleMouseClickEvent(popup.whisper)
                         popup.expires_at = max(popup.expires_at, now + 2.0)

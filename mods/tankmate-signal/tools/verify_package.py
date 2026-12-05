@@ -39,7 +39,7 @@ BATTLE_UI_SOURCE = ROOT / "src" / "scaleform" / "BattleMessengerUI.mods.as"
 for _locale in json.loads(LABELS.read_text(encoding="utf-8")):
     for _state in ("online", "offline"):
         ASSETS[f"{TEXTURES}status-{_locale}-{_state}.png"] = b"\x89PNG\r\n\x1a\n"
-    for _state in ("ready", "ready-hover", "sent", "retry", "retry-hover", "pending", "unavailable"):
+    for _state in ("ready", "ready-hover", "sent", "failed", "pending", "unavailable"):
         ASSETS[f"{TEXTURES}whisper-{_locale}-{_state}.png"] = b"\x89PNG\r\n\x1a\n"
 MANIFEST = "meta.xml"
 
